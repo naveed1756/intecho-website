@@ -1,0 +1,71 @@
+# DESIGN.md: INTECHO'27
+
+Single source of truth for look and feel. Update this file whenever a design decision is made.
+
+## Status
+**Design 3 chosen by naveed (2026-12-11).** Round 2 is built to their notes and waits for sign-off. Designs 1 and 2 stay as references.
+
+## Direction
+- Minimal, premium, **light theme first**. Dark mode optional later.
+- Signature: small **isometric 3D dioramas** per event, in a **hard-edged low-poly** style: flat facets, fine machined edges, a very faint pixel grain. No rounded, clay-like or cartoon shapes (naveed, 2026-12-11).
+- **Figures:** tall, slim and faceless, in plain clothes. One or two per scene, none where a scene works without them.
+- Each diorama has a subtle idle animation and a mini interaction (hover or click).
+- Everything outside the 3D is restrained and premium: refined type, generous space, subtle scroll effects.
+
+## 3D asset pipeline
+- Built procedurally in Three.js from tapered blocks, low-sided cylinders and cut slabs, with flat shading, matte materials and one shared palette.
+- naveed makes concept sheets in Nano Banana (front, side and top views). Claude rebuilds each one in code.
+- Image-to-3D tools (Tripo, Meshy, Hunyuan3D) only for an occasional one-off prop.
+- Downloaded GLBs stay under ~5 MB.
+
+## References
+- misc/designs/DESIGN_1.md: "Phantom" style reference (lavender pastel, pill shapes, weight-350 type, mascot inside headlines). Added by naveed and not yet confirmed as the base.
+- Style refs: messenger.abeto.co, bruno-simon.com, Codrops ULTRAGRID desk scene.
+
+## Old site (intecho.in): do not repeat
+Dark neon-red glow, Syne/Inter defaults, centred stock hero, identical card carousels with clip-art icons, emoji tiers, popup on load.
+
+## Design 3: "One signal, ten events" (chosen)
+Built in `build/design-3`. The first version is kept in `build/design-3-v1` for comparison.
+- **Idea:** the signal is a path of square tiles. Scrolling sends a wave along it: each tile rises, turns tomato, then settles to pale pink and bone. Each scene ripples and reacts when the wave arrives.
+- **Order:** opening page, hero, valve, technical events, non-technical events, workshops, passes, team, sponsors, close. The path visits each event group once, not each event.
+- **Layout:** a fixed Three.js canvas sits behind the page. Text pins on one side while the scene holds on the other, alternating sides. Event pages put the name at the top and the facts at the foot. On mobile the scene is on top and the text below.
+- **Opening page:** a flat tomato poster, no 3D: INTECHO 2027 across the full width, "National level technical symposium" and "It starts with a signal." Ten squares fill in as a timer (about 3 seconds), then the poster breaks into shrinking squares and the 3D wordmark stands up. Scroll, click or any key skips it. Direct links skip it entirely.
+- **Navbar:** no bar and no background. Logo at left, five small links at right, a small tomato square under the current one. "Menu" opens a full sheet on mobile.
+- **Event stops:** no event is highlighted over another. Each group has one floor and two round arrow buttons (next is tomato). Pressing one folds the current scene down and builds the next one piece by piece from the floor up, with a small overshoot, while the text and background tint change. Order is set in `EVENT_STOPS` in `src/data.js`.
+- **Events without a scene:** the event list is not final, so Prompt Clash, Tech Guess, Paper Presentation, Twin Tactics and Quizzard share one stand-in (`pending` in `src/stations.js`): a frame, a barrier and a block being lowered. To give an event its own scene, add it to `SCENES`.
+- **Palette:** ink `#1b2b26`, muted text `#4a5b55`, bone `#f4f5f2`, stone `#d5dad6`. Tomato `#ee4e2c` is the only strong accent. Steel `#7396ab`, ochre `#d3a046` and sage `#7d9c88` appear only in small details. Backgrounds are muted tints per scene (`STOPS` in `src/main.js`); the close is dark ink `#17231f`.
+- **Type:** Mona Sans Variable (self-hosted), normal width. Headings 420 weight, -0.038em, up to 6rem. Body 17 px. Sentence case, short plain copy, no jokes.
+- **Phone layout (up to 900 px):** the scene comes first. Words sit in one compact block at the bottom (about 280 to 320 px tall) and the camera fits the scene's real outline into the space above it (`frameMobile` in `src/main.js`), refitting when the browser's address bar comes or goes. Long lists become strips that swipe sideways with the next item peeking in: workshops, the ten events on the pass page (two rows), team roles (three rows). Passes are three small cards in a row. Swiping over an event scene works like the arrows. Opening page: INTECHO on one line, 2027 filling the width below it.
+- **Register:** the main button on every event (Register, then text links Add to pass and More info) and on each workshop. Opens a card in the More info style (`#reg`) with the form; team member fields follow the event's team size. Nothing is sent yet: fee, payment and the backend are still to be decided.
+- **Button press:** buttons squash and spring back (GSAP elastic, about 0.6 s). Filled and round buttons also fill with colour from the press point like spreading ink (a circle roughened by an SVG turbulence filter that smooths out as it grows): tomato over dark buttons, ink over tomato ones, then it fades. Off with reduced motion.
+- **Team:** 4 × 3 grid of square portraits (phones: 6 × 2, with the name on a line above). One tile shows the selected role and name. Photos go in `public/team/` and in `TEAM` in `src/data.js`; they are shown in greyscale so mixed photos read as one set.
+- **Sponsors:** raised blocks on a 12-column grid, sized by tier (title 8 × 2, associates 4 or 6, event and certificate partners small). Names stand in for logos.
+- **Location:** a tomato map pin bobs beside the tower in the last scene; it and the Directions link open Google Maps for MIT Chromepet in a new tab.
+- **More info card:** one overlay (`#info`) for every event: facts, coordinators, about, rounds, rules, judging and prizes. Empty bars until the events are final.
+- **Shape:** squares and 1 px hairlines. Round shapes only on the arrow and close buttons. Markers, checkboxes and the slider thumb are squares. Buttons are solid ink with a 3 px radius; secondary actions are underlined text.
+- **Idle figures:** each one drifts between four key poses over about 25 to 35 seconds (`idle` lists in `src/stations.js`): shading the eyes, hand to chin, hands on hips, checking a card.
+- **Short screens:** sizes follow window height too, so headings stay clear of the navbar on laptops about 700 px high.
+- **Motion:** long ease-outs, no bounce and no confetti. Reduced motion is supported.
+- **3D code:** `src/kit.js` (materials, figures, lettering, event objects), `src/stations.js` (scenes), `src/world.js` (camera, tiles). Still parts are merged per group. Quality steps down by itself on slow machines.
+- **Placeholders:** IEA logo, March 2027 date, event copy, team sizes and durations, sponsors (2026 list). "Reserve" books nothing.
+
+## Design 2 preview (build/design-2, not chosen yet)
+Based on misc/designs/DESIGN_2.md (Ciridae). Approved as a dark exception to the light-first direction, 2026-12-10.
+- Colour: void #0b0b0b, charcoal #272a2a, one bone section #edebe7. Ember #cc6437 only as hairlines (in the blurred backgrounds it appears as light).
+- Type: Barlow Condensed 400 uppercase (all labels and headings), Inter for prose, Roboto Mono only in the news bar. Section headings go up to 52 px, above the reference's 32 px.
+- Symbol: placeholder IEA mark, a gauge dial of four star points with an ember needle. In the hero the needle follows the cursor; in the header it reads scroll progress.
+- Connecting idea: every event and workshop symbol is made of the same parts (stars, hairlines, one ember line), so the mark can morph into any of them.
+- Events: rows of one wide and four narrow cards that widen on hover or tap. Passes light one star per included event.
+- No cube characters. Backgrounds are code-drawn stand-ins; naveed will replace them using the prompts in build/design-2/BACKGROUNDS.md.
+
+## Design 1 preview (build/design-1, not chosen yet)
+Based on misc/designs/DESIGN_1.md (Phantom). Light, with aubergine sections for rhythm.
+- Colour: paper #fdfcfe, lavender #e2dffe, aubergine #3c315b, buttercream #ffffc4, blush #ffdadc. Periwinkle #ab9ff2 for the header button. Deeper tints of the same hues only inside the 3D. Muted text is #655c80, because the reference's fog grey is too faint at small sizes.
+- Type: Inter variable (self-hosted) at weight 350 throughout, -0.025em, up to 96 px.
+- Shape: pills for controls, 32 to 40 px radii on panels, no shadows in the UI.
+- Mascot: an antenna cube buddy replaces the O in INTECHO (hero) and Chromepet (footer).
+- 3D: one character kit (`src/kit.js`), recoloured and re-hatted for the whole cast. Every scene idles, reacts to hover and answers a click. One shared renderer draws only the scenes on screen.
+- Signature moment: the desk lamp switches the hero from day to dusk.
+- Passes: events added from the cards fill slots and suggest Silver, Gold or Diamond. No registration behind it.
+- Scroll: about text inks in word by word, scenes turn slightly, the dark panel widens, workshop machines speed up. All off under reduced motion.

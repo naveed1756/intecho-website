@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>INTECHO'27 | IEA, Madras Institute of Technology</title>
+<meta name="description" content="The national level technical symposium by the Instrumentation Engineers Association, MIT Chennai.">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#events">Skip to events</a>
+
+<p class="news"><span>News</span><i></i><span>Intecho'27</span><i></i><span>Passes open soon</span></p>
+
+<header class="bar">
+  <a class="pill" href="#passes">Get a pass</a>
+  <a class="bar-mark" href="#top" aria-label="Back to top"></a>
+  <button class="pill" id="menu-open" aria-haspopup="dialog">Menu</button>
+</header>
+
+<dialog id="menu" aria-label="Menu">
+  <button class="pill" id="menu-close">Close</button>
+  <nav>
+    <a href="#about">About</a>
+    <a href="#events">Events</a>
+    <a href="#workshops">Workshops</a>
+    <a href="#passes">Passes</a>
+    <a href="#people">Office bearers</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</dialog>
+
+<main id="top">
+  <section class="hero" aria-label="Intecho'27">
+    <canvas class="bg" data-bg="petals" data-max="900" data-exp="1.15"></canvas>
+    <canvas class="mark" id="hero-mark"></canvas>
+    <p class="flank l">Measure the unseen</p>
+    <h1>Intecho'27</h1>
+    <p class="flank r">Control the unknown</p>
+    <p class="hero-foot">National level technical symposium<br>Instrumentation Engineers Association<br>Madras Institute of Technology, Chennai</p>
+  </section>
+
+  <section class="bone" aria-label="Partners">
+    <p>Last year's symposium was backed by</p>
+    <ul>
+      <li>IndusAuto Technologies</li><li>Gantner</li><li>Burster</li><li>PMA</li><li>Placka</li><li>Indian Bank</li>
+    </ul>
+  </section>
+
+  <section class="story" id="about">
+    <div class="stage">
+      <canvas class="bg" data-bg="smoke" data-max="640" data-exp=".8"></canvas>
+      <canvas class="mark" id="story-mark"></canvas>
+      <div class="steps"></div>
+    </div>
+  </section>
+
+  <section class="about wrap">
+    <p class="lede">Intecho is the annual symposium of the Department of Instrumentation Engineering at MIT, run by its own students. Engineers come from colleges across the country to compete, to build, and to find out how good they really are.</p>
+    <div class="about-row">
+      <figure class="plate"><canvas class="bg" data-bg="ridge" data-seed="2.4" data-max="760" data-exp="1.1"></canvas></figure>
+      <div class="prose">
+        <p>The Madras Institute of Technology has stood in Chromepet since 1949. Over three thousand students work here, and the instrumentation department has spent decades teaching them to trust a reading only after they have tested it.</p>
+        <p>That is the spirit of the symposium. Bring an idea, a team or just a good guess. We will put it under load.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="events wrap" id="events">
+    <div class="head"><h2>Technical events</h2><p>Five contests with a right answer, or at least a better one.</p></div>
+    <div class="deck" data-deck="tech"></div>
+    <div class="head"><h2>Non-technical events</h2><p>Five more where the syllabus will not help you.</p></div>
+    <div class="deck" data-deck="non"></div>
+  </section>
+
+  <section class="workshops wrap" id="workshops">
+    <div class="head"><h2>Workshops</h2><p>Real controllers, real stations and an engineer beside you.</p></div>
+    <article class="shop">
+      <canvas class="bg" data-bg="glass" data-side="1" data-seed=".1" data-max="820" data-exp=".95"></canvas>
+      <div class="shop-glyph" data-glyph="rack"></div>
+      <div class="shop-copy">
+        <h3>PLC programming and EtherCAT</h3>
+        <p>Program a Berghof PLC, watch it bring up a real-time device network, then see a rotary furnace run live from CODESYS.</p>
+        <ul class="tags"><li>With PMA</li><li>Hands-on</li></ul>
+        <a class="pill" href="#passes">Reserve a seat</a>
+      </div>
+    </article>
+    <article class="shop flip">
+      <canvas class="bg" data-bg="embers" data-side="-1" data-seed="3.1" data-max="820" data-exp=".9"></canvas>
+      <div class="shop-glyph" data-glyph="arm"></div>
+      <div class="shop-copy">
+        <h3>Smart manufacturing with Siemens</h3>
+        <p>Three hours on Siemens PLCs and MTAB mechatronics stations, following one part through a complete automated process.</p>
+        <ul class="tags"><li>Siemens and MTAB</li><li>3 hours</li></ul>
+        <a class="pill" href="#passes">Reserve a seat</a>
+      </div>
+    </article>
+  </section>
+
+  <section class="passes wrap" id="passes">
+    <div class="head"><h2>One star for every event</h2><p>Pick how many you want to enter. The full mark is the full pass.</p></div>
+    <div class="pass-row"></div>
+  </section>
+
+  <section class="people wrap" id="people">
+    <div class="portrait"><canvas class="bg" id="portrait" data-bg="figure" data-seed=".5" data-max="620" data-exp="1.1"></canvas><p aria-hidden="true">Portrait to come</p></div>
+    <div>
+      <h2>The people holding the instruments</h2>
+      <ul class="roster"></ul>
+    </div>
+  </section>
+
+  <section class="close" id="contact">
+    <canvas class="bg" data-bg="silk" data-seed=".2" data-max="820" data-exp=".8"></canvas>
+    <div class="close-in">
+      <div class="close-mark" data-glyph="dial"></div>
+      <h2>Come and be measured</h2>
+      <a class="pill" href="#passes">Get a pass</a>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>Instrumentation Engineers Association<br>Madras Institute of Technology<br>Chromepet, Chennai</p>
+  <p><a href="mailto:iea.26.mit@gmail.com">iea.26.mit@gmail.com</a><br><a href="https://www.instagram.com/iea_mit/">Instagram</a></p>
+  <p>Intecho'27</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

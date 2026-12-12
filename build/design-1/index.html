@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INTECHO'27, design preview 1</title>
+<meta name="description" content="Design preview for INTECHO'27, the national level technical symposium by the Instrumentation Engineers Association, MIT Chennai.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+  <symbol id="mark" viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" rx="13" fill="currentColor"/><path d="M10 25a10 10 0 0 1 20 0" fill="none" stroke="var(--mark-ink)" stroke-width="3" stroke-linecap="round"/><path d="M20 25l5-9" stroke="var(--mark-ink)" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="25" r="2.8" fill="var(--mark-ink)"/></symbol>
+  <symbol id="plus" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></symbol>
+  <symbol id="arrow" viewBox="0 0 20 20"><path d="M6 14l8-8M7 6h7v7"/></symbol>
+  <symbol id="lampi" viewBox="0 0 20 20"><path d="M7 3h6l3 7H4zM10 10v6M6.5 17h7"/></symbol>
+</defs></svg>
+
+<header class="top">
+  <a class="logo" href="#main" aria-label="IEA, back to top"><svg><use href="#mark"/></svg><span>IEA</span></a>
+  <nav class="nav" id="nav" aria-label="Main">
+    <a href="#about">About</a><a href="#events">Events</a><a href="#workshops">Workshops</a><a href="#passes">Passes</a><a href="#team">Team</a><a href="#contact">Contact</a>
+  </nav>
+  <a class="btn" href="#passes">Register</a>
+  <button class="btn menu" aria-expanded="false" aria-controls="nav">Menu</button>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <h1><span class="sr">INTECHO is where ideas switch on</span><span aria-hidden="true"><span class="nb">INTECH<canvas class="o" id="mascot"></canvas></span> is where ideas switch on</span></h1>
+    <p class="lede">Two days of contests and workshops from the Instrumentation Engineers Association at MIT Chennai.</p>
+    <div class="row"><a class="btn big" href="#events">Choose your events</a><button class="btn big line" id="lamp"><svg class="i"><use href="#lampi"/></svg><span>Turn on the lamp</span></button></div>
+    <canvas class="stage" id="hero" role="img" aria-label="A cube character builds a smaller one at a desk while two friends test and stack blocks"></canvas>
+    <p class="note l">12 and 13 March 2027 <small>sample dates</small></p>
+    <p class="note r">MIT campus<span>, Chromepet</span></p>
+  </section>
+
+  <section class="about" id="about">
+    <p class="say">Once a year, the people who measure everything stop measuring and start playing. INTECHO brings students from colleges across the country to one campus to write code, bluff at cards, argue over papers and run real machines.</p>
+    <p class="by">Organised by the Instrumentation Engineers Association, Department of Instrumentation Engineering, Madras Institute of Technology. The institute was founded in 1949.</p>
+  </section>
+
+  <section class="events" id="events">
+    <div class="head"><h2>Five to out-think</h2><p>Technical events. Tap a scene to poke it, and add the ones you like to your pass.</p></div>
+    <div class="grid" id="tech"></div>
+  </section>
+
+  <section class="events dark" id="play">
+    <div class="head"><h2>Five to out-play</h2><p>Non-technical events. No preparation, some bluffing.</p></div>
+    <div class="grid" id="fun"></div>
+  </section>
+
+  <section class="shops" id="workshops">
+    <h2>Then run the real thing</h2>
+    <article class="shop"><div><h3>PMA Workshop</h3><p>Program a Berghof PLC, get devices talking over EtherCAT, then watch a live rotary furnace run in CODESYS.</p><button class="btn" data-demo>Reserve a seat</button></div><canvas id="furnace" role="img" aria-label="A rotary furnace turning beside a PLC rack"></canvas></article>
+    <article class="shop flip"><div><h3>Siemens Workshop</h3><p>Three hours on a small smart factory. Use Siemens PLCs and MTAB mechatronics stations to run a whole manufacturing process.</p><button class="btn" data-demo>Reserve a seat</button></div><canvas id="factory" role="img" aria-label="A robot arm working over crates on a conveyor belt"></canvas></article>
+  </section>
+
+  <section class="passes" id="passes">
+    <div class="head"><h2>One pass, filled your way</h2><p id="hint"></p></div>
+    <div id="tiers"></div>
+  </section>
+
+  <section class="team" id="team">
+    <div class="head"><h2>The IEA class photo</h2><p>Stand-ins for now. Pick a name to see who jumps.</p></div>
+    <canvas id="crew" role="img" aria-label="Eleven cube characters lined up for a class photo"></canvas>
+    <ul id="names"></ul>
+  </section>
+
+  <section class="backers" id="sponsors">
+    <h2>Backed by</h2>
+    <p class="title">IndusAuto Technologies</p>
+    <p class="rest"><span>Placka</span><span>Gantner</span><span>Burster</span><span>PMA</span><span>Indian Bank</span><span>MIT Alumni</span><span>Rajam Digital Prints</span></p>
+  </section>
+</main>
+
+<footer class="foot" id="contact">
+  <h2><span class="sr">See you in Chromepet</span><span aria-hidden="true">See you in <span class="nb">Chr<canvas class="o" id="waver"></canvas>mepet</span></span></h2>
+  <div class="row"><a class="btn big" href="mailto:iea.26.mit@gmail.com">Email the team</a><a class="btn big line" href="https://www.instagram.com/iea_mit/">Instagram <svg class="i"><use href="#arrow"/></svg></a></div>
+  <p class="base"><span class="logo"><svg><use href="#mark"/></svg><span>IEA</span></span><span>Instrumentation Engineers Association, MIT, Chennai</span><span>Design preview. Logo, dates, prices, team and sponsors are placeholders.</span></p>
+</footer>
+
+<div class="tray" id="tray" role="status" data-on="0"><span class="dots" aria-hidden="true"></span><span class="msg"></span><a class="btn" href="#passes">See passes</a></div>
+<script src="app.js"></script>
+</body>
+</html>

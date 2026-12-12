@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.playwright-mcp/
+.vite/
+*.log
+.env*
+.DS_Store
+Thumbs.db
+# old copies of design 3, kept on disk only; git history replaces them
+build/design-3-v1/
+build/design-3-v2/
