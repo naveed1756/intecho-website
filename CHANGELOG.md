@@ -29,3 +29,4 @@
 - 2026-12-12: female figure variant (long hair, kurta-style top) for Vaishnavi M, Gayathri V M and Niranjana B.
 - 2026-12-12: female figure reworked: kurta dropped; long hair framing the face, fringe, a plait over one shoulder, slimmer build.
 - 2026-12-12: performance: the 3D scene is not drawn while the opaque sponsor section fills the screen (was ~200 draw calls a frame for nothing).
+- 2026-12-12: Hosting: GitHub Pages deploy via Actions (`.github/workflows/deploy.yml`); `vite.config.js` sets base `/intecho-website/` for Pages builds. Live URL: https://naveed1756.github.io/intecho-website/
