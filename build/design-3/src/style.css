@@ -365,18 +365,19 @@ html.opening .progress { opacity: 0; }
 @media (max-width: 900px) { .progress { right: 5px; gap: 4px; } .progress i { width: 2px; height: 12px; } .progress i.now { height: 24px; } }
 
 /* sponsors, take 3: grain and a colour per tier, steps as rows of small cubes */
-.stand { --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .17 0 0 0 0 .15 0 0 0 .2 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"); }
-.plq { --body: #5f7f95; --top: #7d9aae; --side: #4b6779; }
-.t1 .plq { --body: var(--tomato); --top: #f47a5e; --side: #c83d20; }
-.t3 .plq { --body: #8fa48c; --top: #a9bba6; --side: #748a71; }
+.stand { --grain: url(/grain.png); }
+
+.plq { --body: #b8bdbd; --top: #cfd3d2; --side: #9aa1a1; } /* associates: silver */
+.t1 .plq { --body: #c6a968; --top: #dbc48d; --side: #a68b4f; } /* title: muted gold */
+.t3 .plq { --body: #aac0cb; --top: #c4d4dc; --side: #8ca3af; } /* partners: pale blue */
 .face { background: var(--body) var(--grain); padding: 9px; justify-content: stretch; gap: 0; }
 .face::before { background: var(--top) var(--grain); }
 .t1 .face::before { background: var(--top) var(--grain); }
 .face::after { background: var(--side) var(--grain); }
 .face > svg, .face > img { display: none; }
-.face figcaption { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 14px 10px 12px; background: #f4f2ec var(--grain); text-align: center; box-shadow: inset 0 0 0 1px rgb(27 43 38 / .08); }
+.face figcaption { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 14px 10px 12px; background: #f3f1ea var(--grain); text-align: center; box-shadow: inset 0 0 0 1px rgb(27 43 38 / .08); }
 .face figcaption svg, .face figcaption img { width: 44px; height: 44px; fill: var(--ink); object-fit: contain; margin-bottom: 4px; }
-.t1 .face figcaption svg, .t1 .face figcaption img { width: 72px; height: 72px; fill: var(--tomato); }
+.t1 .face figcaption svg, .t1 .face figcaption img { width: 72px; height: 72px; fill: #8c6f33; }
 .t1 .face figcaption { flex-direction: column; }
 .face figcaption em { color: var(--ink-2); }
 .t1 .face b { font-size: clamp(1.5rem, 2.6vw, 2.5rem); }
@@ -406,3 +407,5 @@ html.opening .progress { opacity: 0; }
   .face figcaption svg { width: 30px; height: 30px; margin: 0; } .t1 .face figcaption svg { width: 46px; height: 46px; } .t1 .face b { font-size: 1.75rem; }
   .slab i { height: 18px; }
 }
+.stand .face, .stand .face::before, .stand .face::after, .stand .face figcaption, .stand .slab i, .stand .slab i::before { background-size: 192px 192px; image-rendering: pixelated; }
+.stand .slab i::before { background: var(--ct) var(--grain); }
