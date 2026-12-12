@@ -22,3 +22,4 @@
 - 2026-12-12: 2027 event list (10 events) with real rounds in More info; 8 new event scenes and pass icons; dropped 2026 scenes kept unused. IEA logo in the navbar and favicon, IEA named on the intro and about, closing line at the end of the page.
 - 2026-12-12: sponsors redone as a stepped 3D stand built on scroll, with placeholder sponsors and marks; native scrollbar replaced by a thin tomato progress line.
 - 2026-12-12: sponsors moved onto the 3D path (stepped tile stand with the floor ripple, tier-coloured plaques raised on scroll); PATH gained a ninth point, finale is now index 8. Scroll line replaced by one segment per section.
+- 2026-12-12: sponsors back to the CSS stepped stand (3D-path version dropped, PATH back to 8 points); plaques now grained and tier-coloured with the name under the logo; steps are rows of small cubes with a click ripple. Scroll dashes kept.
