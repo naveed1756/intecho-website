@@ -409,3 +409,6 @@ html.opening .progress { opacity: 0; }
 }
 .stand .face, .stand .face::before, .stand .face::after, .stand .face figcaption, .stand .slab i, .stand .slab i::before { background-size: 192px 192px; image-rendering: pixelated; }
 .stand .slab i::before { background: var(--ct) var(--grain); }
+/* the label panel is nearly plain and sits a little below the coloured frame, which reads as a raised ridge */
+.stand .face figcaption { background: #f4f2ec; box-shadow: inset 2px 2px 0 rgb(27 43 38 / .12), inset -1px -1px 0 rgb(255 255 255 / .7); }
+.stand .face { box-shadow: inset 2px 2px 0 rgb(255 255 255 / .28), inset -2px -2px 0 rgb(27 43 38 / .16); }
