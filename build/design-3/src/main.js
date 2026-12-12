@@ -2,7 +2,7 @@ import gsap from 'gsap';
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
 import * as THREE from 'three';
 import { createWorld, PATH, BACK, calm } from './world.js';
-import { EVENTS, EVENT_STOPS, PASSES, TEAM, WORKSHOPS } from './data.js';
+import { EVENTS, EVENT_STOPS, PASSES, SPONSORS, TEAM, WORKSHOPS } from './data.js';
 
 gsap.registerPlugin(ScrollToPlugin);
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -32,6 +32,18 @@ const STOPS = {
 };
 const stops = $$('[data-stop]').map((el, i) => ({ el, copy: $('.copy', el), id: el.dataset.stop, i, ...STOPS[el.dataset.stop] }));
 stops.forEach(s => { s.col = new THREE.Color(s.tint); });
+/* ---------- sponsors: a stepped stand of plaques, built as you scroll ---------- */
+const MARKS = [ // stand-in logos, one per sponsor
+  '<circle cx="15" cy="20" r="10"/><rect x="21" y="10" width="14" height="20"/>', '<path d="M4 34 20 6l16 28z"/>', '<path d="M20 4a16 16 0 1 0 0 32 16 16 0 0 0 0-32zm0 9a7 7 0 1 1 0 14 7 7 0 0 1 0-14z"/>', '<rect x="4" y="6" width="32" height="7"/><rect x="4" y="17" width="22" height="7"/><rect x="4" y="28" width="12" height="7"/>',
+  '<path d="M4 4h14v14H4zM22 22h14v14H22z"/><circle cx="29" cy="11" r="7"/>', '<path d="M20 3 37 20 20 37 3 20z"/>', '<rect x="4" y="4" width="32" height="32" rx="9"/>', '<path d="M4 36V4h10l12 18V4h10v32H26L14 18v18z"/>'];
+const TIER = { 1: 'Title sponsor', 2: 'Associate sponsor', 3: 'Partner' };
+$('#stand').innerHTML = [1, 2, 3].map(t => `<div class="step t${t}"><div class="row">${SPONSORS.map((s, i) => s.tier !== t ? '' : `<figure class="plq" role="listitem"><div class="face">${s.logo ? `<img src="${s.logo}" alt="">` : `<svg viewBox="0 0 40 40" aria-hidden="true">${MARKS[i % MARKS.length]}</svg>`}<figcaption><b>${s.name}</b><em>${TIER[t]}</em></figcaption></div></figure>`).join('')}</div><i class="slab"></i></div>`).join('');
+const build = [...$$('#stand .slab')].reverse().concat([...$$('#stand .t3 .plq'), ...$$('#stand .t2 .plq'), ...$$('#stand .t1 .plq')]), bar = $('.progress i');
+function chrome(y) {
+  bar.style.transform = `scaleY(${clamp(scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight), 0, 1)})`;
+  const p = calm ? 1 : clamp((y - solid.t + vh * .35) / (solid.h - vh * .65), 0, 1) / .8, n = build.length;
+  build.forEach((el, i) => el.style.setProperty('--k', clamp(p * n - i * .92, 0, 1).toFixed(3)));
+}
 const solid = $('.solid'), nav = $('.nav'), links = $$('#menu a');
 let vh = innerHeight, mobile = false;
 const PAD = { passes: { t: 1.5 }, about: {} }; // room for things the outline does not hold, such as the icons dropped in the tray
@@ -63,7 +75,7 @@ function solve(y) {
   v.view = lerp(q.view, s.view, u); v.sx = lerp(q.sx, s.sx, u); v.sy = lerp(q.sy, s.sy, u); if (u > 0 && u < 1) v.view *= 1 + Math.sin(u * Math.PI) * .12;
   const c = `#${col.lerpColors(q.col, s.col, u).getHexString()}`; if (c !== tint) document.body.style.setProperty('--tint', tint = c);
   const d = !!(u > .5 ? s : q).dark; if (d !== dark) document.body.classList.toggle('dark', dark = d);
-  nav.classList.toggle('on-light', y + 36 > solid.t && y + 36 < solid.t + solid.h);
+  nav.classList.toggle('on-light', y + 36 > solid.t && y + 36 < solid.t + solid.h); chrome(y);
   if (!calm) { // words step aside while the camera travels
     if (p) p.copy.style.opacity = 1 - clamp((y - p.b) / (vh * .3), 0, 1);
     s.copy.style.opacity = p ? 1 - clamp((s.a - y) / (vh * .34), 0, 1) : 1;

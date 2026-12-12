@@ -62,3 +62,5 @@ export const EVENT_STOPS = {
   technical: ['code', 'tender', 'prompt', 'volt', 'law'],
   nontechnical: ['imposter', 'bluff', 'uno', 'guess', 'aptitude'],
 };
+/* placeholders until the 2027 sponsors are confirmed; tier 1 = title, 2 = associate, 3 = partner. Put real logos in public/sponsors/ and set logo */
+export const SPONSORS = [1, 2, 2, 2, 2, 3, 3, 3].map((tier, i) => ({ name: `Sponsor ${i + 1}`, tier, logo: '' }));

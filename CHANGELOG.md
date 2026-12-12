@@ -20,3 +20,4 @@
 - 2026-12-12: removed the ink colour spread on button press at naveed's request; the boink stays.
 - 2026-12-12: team updated to the 9 IEA office bearers 2026-27 from misc/dets/IEA.pdf (no staff); 3 × 3 pedestals and photo grid (5 columns on phones).
 - 2026-12-12: 2027 event list (10 events) with real rounds in More info; 8 new event scenes and pass icons; dropped 2026 scenes kept unused. IEA logo in the navbar and favicon, IEA named on the intro and about, closing line at the end of the page.
+- 2026-12-12: sponsors redone as a stepped 3D stand built on scroll, with placeholder sponsors and marks; native scrollbar replaced by a thin tomato progress line.
