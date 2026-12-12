@@ -94,7 +94,7 @@ export function bake(root, U) {
 /* ---------- figures: tall, faceless, cut from tapered blocks. 3.7 units is about 1.75 m ---------- */
 export const people = [];
 let seed = 0;
-export function figure({ top = C.stone, pants = C.ink, skin, hair, style, face = Math.PI / 4, seat = null, sleeves = true, bag = null, watch = true } = {}) {
+export function figure({ top = C.stone, pants = C.ink, skin, hair, style, face = Math.PI / 4, seat = null, sleeves = true, bag = null, watch = true, tunic = false } = {}) {
   const i = seed++; skin ??= SKIN[i % 4]; hair ??= HAIR[i % 3]; style ??= ['short', 'bun', 'long'][i % 3];
   const g = new THREE.Group(); g.rotation.y = face;
   const rig = group(0, seat === null ? 1.74 : seat + .17, 0); g.add(rig);
@@ -107,6 +107,7 @@ export function figure({ top = C.stone, pants = C.ink, skin, hair, style, face =
   const legL = limb(-.18, .12), legR = limb(.18, -.1);
   const body = group(0, 0, 0, box(.68, .3, .4, pants, 0, .06, 0), box(.62, 1.14, .38, top, 0, .72, 0, 1.28), box(.2, .22, .22, skin, 0, 1.37, 0)); rig.add(body);
   if (bag) body.add(box(.66, .84, .3, bag, 0, .78, -.4, .9));
+  if (tunic) body.add(box(.7, .62, .42, top, 0, -.02, 0, 1.2)); // a longer, kurta-style top over the hips
   const arm = s => {
     const el = group(0, -.6, 0, box(.17, .6, .2, sleeves ? top : skin, 0, -.27, 0, 1.12), box(.14, .2, .17, skin, 0, -.65, 0));
     const sh = group(s * .47, 1.18, 0, box(.21, .72, .25, top, 0, -.27, 0, 1.1), el); body.add(sh); return { sh, el, s, p: { sh: 0, el: .15 }, j: 0 };

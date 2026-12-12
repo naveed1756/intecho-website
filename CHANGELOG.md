@@ -26,3 +26,4 @@
 - 2026-12-12: sponsor tiers now muted gold, silver and pale blue; pixel grain tile matched to the 3D surface grain.
 - 2026-12-12: sponsor label panels plain, frames slightly ridged.
 - 2026-12-12: team pedestals each get a figure; look per member set in data.js.
+- 2026-12-12: female figure variant (long hair, kurta-style top) for Vaishnavi M, Gayathri V M and Niranjana B.
