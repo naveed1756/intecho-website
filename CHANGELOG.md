@@ -19,3 +19,4 @@
 - 2026-12-12, round 6: button press is now a boink plus an ink-like colour spread (the squares are gone); team name and role sit on a line above the photos on laptops too; project put under git.
 - 2026-12-12: removed the ink colour spread on button press at naveed's request; the boink stays.
 - 2026-12-12: team updated to the 9 IEA office bearers 2026-27 from misc/dets/IEA.pdf (no staff); 3 × 3 pedestals and photo grid (5 columns on phones).
+- 2026-12-12: 2027 event list (10 events) with real rounds in More info; 8 new event scenes and pass icons; dropped 2026 scenes kept unused. IEA logo in the navbar and favicon, IEA named on the intro and about, closing line at the end of the page.

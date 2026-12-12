@@ -61,6 +61,170 @@ export function buildStations({ scene, stations, hits, put, echo, wpos, calm, ad
     };
   };
 
+  /* ---------- TechTender: a live auction for engineering parts ---------- */
+  SCENES.tender = g => {
+    g.add(box(1.5, 1.5, 1, C.ink, -2.3, .75, -2.2, .86), box(1.7, .12, 1.15, C.graphite, -2.3, 1.56, -2.15));
+    const gavel = group(-1.95, 1.64, -2.05, box(.08, .08, .7, C.wood, 0, .06, .3), cyl(.13, .13, .42, C.graphite, 0, .08, .66, 8)); gavel.children[1].rotation.z = Math.PI / 2; dyn(gavel.children[0]); dyn(gavel.children[1]); g.add(gavel);
+    const host = put(g, figure({ top: C.graphite, pants: C.ink, style: 'short', face: .55 }), -2.4, 0, -3.1); pose(host.armR, .6, .9); host.idle = [{}, { hy: .4 }, { R: [.75, 1.1], hx: .1 }, { d: .04 }];
+    g.add(box(1.4, 1.1, 1.4, C.bone, .9, .55, -1.3), box(1.6, .1, 1.6, C.stone, .9, 1.15, -1.3));
+    const motor = group(.9, 1.75, -1.3, cyl(.48, .48, 1.2, C.steel, 0, 0, 0, 10), cyl(.5, .5, .14, C.graphite, 0, .62, 0, 10), cyl(.5, .5, .14, C.graphite, 0, -.62, 0, 10), cyl(.08, .08, .5, C.bone, 0, .9, 0, 6), box(.5, .3, .04, C.tomato, 0, .1, .49));
+    motor.rotation.z = Math.PI / 2; const spin = group(0, 0, 0, motor); g.add(spin); g.add(box(.8, .36, .6, C.ink, .9, 1.38, -1.3));
+    const tag = group(2.15, 1.2, -.7, box(.9, .55, .06, C.bone), box(.5, .1, .04, C.ink, -.1, .1, .04), box(.3, .1, .04, C.tomato, -.2, -.1, .04)); tag.rotation.y = -.5; g.add(tag);
+    const bidders = [[-1.9, 1.9, C.steel, 'bun', C.tomato], [3.1, .4, C.ochre, 'long', C.bone]].map(([x, z, top, style, paddle]) => {
+      const p = put(g, figure({ top, style, face: Math.atan2(-1.6 - x, -2 - z) }), x, 0, z), pad = group(0, -.75, .1, box(.06, .6, .06, C.wood, 0, -.1, 0), box(.52, .52, .06, paddle, 0, -.5, 0)); pad.rotation.x = Math.PI; p.armR.el.add(pad); pose(p.armR, .15, .2); return p;
+    });
+    let k = 0;
+    return {
+      act() {
+        const p = bidders[k++ % 2]; arm(p.armR, 2.75, .05, .3); arm(p.armR, .15, .2, .6, 1.1);
+        gsap.timeline({ delay: .9 }).to(gavel.rotation, { x: .9, duration: .14, ease: 'power2.in' }).to(gavel.rotation, { x: 0, duration: .5, ease: 'power3.out' }); gsap.delayedCall(1.04, () => { const w = wpos(gavel); echo(w.x, w.z, 3, FLOOR + 1.6); });
+        gsap.fromTo(tag.rotation, { y: -.5 }, { y: -.5 + Math.PI * 2, duration: .9, delay: 1.05, ease: 'power3.inOut' });
+      },
+      update(t) { spin.rotation.y = calm ? .4 : t * .35; },
+    };
+  };
+
+  /* ---------- Prompt Clash: a prompt on the screen, and the output it builds ---------- */
+  SCENES.prompt = g => {
+    const kiosk = group(-2, 0, -1.4, box(1.8, .2, 1.2, C.graphite, 0, .1, 0), box(.3, 1.8, .3, C.graphite, 0, 1.1, 0)), scr = group(0, 2.7, .1, box(2.8, 1.8, .16, C.ink)); scr.rotation.x = -.25; kiosk.add(scr); kiosk.rotation.y = .5; g.add(kiosk);
+    const W = [.5, 1.7, 1.2, 2, .9], lines = W.map((w, k) => { const l = group(-1.15, .6 - k * .28, .09, box(w, .11, .03, [C.tomato, C.bone, C.bone, C.steel, C.bone][k], w / 2, 0, 0, 1, .005)); scr.add(l); return l; });
+    const caretM = lit(C.tomato, .8), caret = dyn(box(.1, .2, .03, caretM, 0, 0, .1)); scr.add(caret);
+    const p = put(g, figure({ top: C.sage, pants: C.graphite, style: 'bun', face: 2.75 }), -2.5, 0, 1.3); pose(p.armR, .9, 1); pose(p.armL, .9, 1); p.idle = [{}, { hy: .3 }, { L: [.9, 1, .25], hx: .1 }, { d: -.04 }];
+    g.add(box(2.9, .2, 2.9, C.stone, 2.1, .1, -.6));
+    const cubes = []; for (const [n, y] of [[3, 0], [2, 1], [1, 2]]) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const off = (n - 1) / 2, c = y === 2 ? C.tomato : (i + j + y) % 2 ? C.bone : C.steel, q = dyn(box(.8, .8, .8, c, 2.1 + (i - off) * .82, .6 + y * .82, -.6 + (j - off) * .82)); q.userData.y = q.position.y; g.add(q); cubes.push(q); }
+    const st = { type: 1 };
+    return {
+      act() {
+        gsap.fromTo(st, { type: 0 }, { type: 1, duration: 1.2, ease: 'none' });
+        cubes.forEach((q, i) => { gsap.killTweensOf(q.position); gsap.fromTo(q.position, { y: q.userData.y + 4 }, { y: q.userData.y, duration: .45, delay: 1 + i * .07, ease: 'power3.in' }); gsap.fromTo(q.scale, { x: .01, y: .01, z: .01 }, { x: 1, y: 1, z: 1, duration: .2, delay: 1 + i * .07 }); });
+      },
+      update(t) {
+        const n = lines.length, c = st.type * n; lines.forEach((l, k) => { l.scale.x = clamp(c - k, .001, 1); l.visible = l.scale.x > .02; });
+        const k = Math.min(n - 1, Math.floor(c)), l = lines[k]; caret.position.set(-1.15 + W[k] * l.scale.x + .1, .6 - k * .28, .1); caretM.emissiveIntensity = calm || Math.sin(t * 6) > 0 ? .9 : 0;
+      },
+    };
+  };
+
+  /* ---------- Volt Stakes: a circuit, and credits bet on it ---------- */
+  SCENES.volt = g => {
+    g.add(box(4.6, .22, 3.4, C.moss, -.4, .11, -1)); const tr = (w, d, x, z) => g.add(box(w, .05, d, C.sand, x, .245, z));
+    tr(3.6, .12, -.4, -2.2); tr(.12, 2.4, -2.2, -1); tr(.12, 2.4, 1.4, -1); tr(1.4, .12, -1.5, .2); tr(1.3, .12, .75, .2);
+    g.add(box(.9, .7, .55, C.ink, -2.2, .57, -2.2), box(.3, .12, .3, C.tomato, -2.05, .98, -2.2), box(.3, .12, .3, C.bone, -2.4, .98, -2.2));
+    const res = cyl(.16, .16, .8, C.ochre, -.6, .42, -2.2, 8); res.rotation.z = Math.PI / 2; g.add(res); [-.8, -.6, -.4].forEach((x, k) => g.add(box(.06, .34, .34, [C.ink, C.tomato, C.ink][k], x, .42, -2.2)));
+    const lampM = lit(C.ochre, .05); g.add(cyl(.32, .4, .3, C.graphite, 1.4, .4, -2.2, 8), dyn(cyl(.34, .26, .62, lampM, 1.4, .86, -2.2, 10)));
+    g.add(box(1.3, .04, 1.3, C.bone, -.4, .25, -.8), box(1.1, .05, 1.1, C.moss, -.4, .26, -.8));
+    const stack = (n, c, x, y, z) => { const s = group(x, y, z); for (let k = 0; k < n; k++) s.add(cyl(.3, .3, .1, k % 2 ? C.bone : c, 0, .05 + k * .105, 0, 12)); return s; };
+    g.add(stack(6, C.ink, 2.2, 0, 1.6), stack(4, C.tomato, 2.9, 0, 1.1), stack(8, C.steel, 2.9, 0, 2.1));
+    const bet = stack(5, C.tomato, 2.3, 0, .6), win = stack(5, C.ochre, -.1, .27, -.55); win.scale.setScalar(.001); g.add(bet, win);
+    const p = put(g, figure({ top: C.stone, pants: C.ink, style: 'long', face: -1.75 }), 3.2, 0, -.2); pose(p.armR, .5, .8); p.idle = [{}, { hy: -.3 }, { R: [.6, 1.2], hx: .15 }, { d: .04 }];
+    let busy = false;
+    return {
+      act() {
+        if (busy) return; busy = true; arm(p.armR, 1.2, .3, .3); arm(p.armR, .5, .8, .5, .9);
+        gsap.timeline({ onComplete: () => { busy = false; } })
+          .to(bet.position, { x: -.6, y: .27, z: -.9, duration: .8, ease: 'power2.inOut' })
+          .to(lampM, { emissiveIntensity: 1.6, duration: .12 }).to(win.scale, { x: 1, y: 1, z: 1, duration: .4, ease: 'back.out(2)' }, '<')
+          .to(lampM, { emissiveIntensity: .05, duration: 1.4 }, '+=.4').to([win.scale], { x: .001, y: .001, z: .001, duration: .3 }, '<+.6').to(bet.position, { x: 2.3, y: 0, z: .6, duration: .6, ease: 'power2.inOut' }, '<');
+      },
+      update(t) { if (!calm && !gsap.isTweening(lampM)) lampM.emissiveIntensity = .12 + Math.max(0, Math.sin(t * 1.3)) * .2; },
+    };
+  };
+
+  /* ---------- Law Breakers: a light cube and a heavy cube, dropped together ---------- */
+  SCENES.law = g => {
+    g.add(box(1.3, 4.2, 1.3, C.graphite, -2.4, 2.1, -1.7), box(3.9, .22, 1.6, C.ink, -.6, 4.3, -1.7), box(3.4, .06, 1.8, C.stone, -.6, .03, .3));
+    const rule = group(1.9, 0, -1.6, box(.14, 4.4, .14, C.bone, 0, 2.2, 0)); for (let k = 1; k < 9; k++) rule.add(box(k % 2 ? .22 : .38, .05, .05, k % 2 ? C.slate : C.tomato, -.12, k * .5, .08)); g.add(rule);
+    const small = dyn(box(.5, .5, .5, C.tomato)), big = dyn(box(1.1, 1.1, 1.1, C.steel)); g.add(small, big);
+    const home = () => { small.position.set(-1.3, 4.66, -1.7); big.position.set(.1, 4.96, -1.7); small.scale.setScalar(1); big.scale.setScalar(1); }; home();
+    const p = put(g, figure({ top: C.bone, pants: C.graphite, style: 'short', face: 2.2 }), -2.7, 0, 1.6), pad = box(.5, .05, .66, C.ink, 0, 0, 0); pad.position.set(0, -.72, .14); pad.rotation.x = .9; p.armL.el.add(pad); pose(p.armL, .75, 1.1); pose(p.armR, .2, .4);
+    p.idle = [{}, { hx: -.15 }, { R: [.7, 1.6, .3], hy: .2 }, { d: .04 }]; let busy = false;
+    return {
+      act() {
+        if (busy) return; busy = true; const tl = gsap.timeline({ onComplete: () => { busy = false; } });
+        tl.to([small.position, big.position], { z: -.3, duration: .4, ease: 'power2.in' }).to(small.position, { y: .31, duration: .62, ease: 'power2.in' }).to(big.position, { y: .61, duration: .62, ease: 'power2.in' }, '<')
+          .add(() => { const a = wpos(small), b = wpos(big); echo(a.x, a.z, 2.5, FLOOR + .1); echo(b.x, b.z, 3, FLOOR + .1); })
+          .to([small.scale, big.scale], { x: .001, y: .001, z: .001, duration: .3, delay: 1.3, ease: 'power3.in' }).add(() => { home(); small.scale.setScalar(.001); big.scale.setScalar(.001); })
+          .to([small.scale, big.scale], { x: 1, y: 1, z: 1, duration: .4, ease: 'back.out(2)' });
+        arm(p.armR, 1.6, .3, .3, .8); arm(p.armR, .2, .4, .6, 2);
+      },
+    };
+  };
+
+  /* ---------- Tech Imposter: a circle of teams, one of them guessing ---------- */
+  SCENES.imposter = g => {
+    g.add(cyl(.9, 1, .5, C.ink, 0, .25, 0, 8), box(.9, .06, .62, C.bone, 0, .53, 0), box(.5, .06, .1, C.graphite, 0, .56, .1));
+    const ptr = group(0, .62, 0, box(1.3, .1, .22, C.tomato, .85, 0, 0), box(.34, .1, .34, C.tomato, 1.5, 0, 0)); ptr.children[1].rotation.y = Math.PI / 4; g.add(ptr);
+    const odd = 2, seats = [0, 1, 2, 3, 4].map(k => { const a = k / 5 * Math.PI * 2 + .3, x = Math.cos(a) * 2.6, z = Math.sin(a) * 2.6, m = lit(k === odd ? C.tomato : C.graphite, 0); g.add(dyn(cyl(.55, .6, .14, m, x, .07, z, 8))); return { a, x, z, m }; });
+    const ps = seats.map((s, k) => { const p = put(g, figure({ top: k === odd ? C.tomato : [C.bone, C.steel, C.stone, C.sage, C.ochre][k], pants: C.ink, face: Math.atan2(-s.x, -s.z) }), s.x, .14, s.z); if (k !== odd) pose(p.armL, .2, .5); p.idle = [{}, { hy: .3 }, { hy: -.3, d: .04 }, {}]; return p; });
+    ps[odd].idle = [{}, { hy: .45 }, { hy: -.45, R: [.5, 1.6, .3] }, { hx: .1 }]; let busy = false;
+    return {
+      act() {
+        if (busy) return; busy = true; const s = seats[odd], T = Math.PI * 2, cur = ptr.rotation.y, to = cur + T * 2 + (((-s.a - cur) % T) + T) % T;
+        gsap.to(ptr.rotation, { y: to, duration: calm ? 0 : 2, ease: 'power3.out', onComplete: () => { busy = false; } });
+        gsap.timeline({ delay: calm ? 0 : 1.7 }).to(s.m, { emissiveIntensity: .8, duration: .2 }).to(ps[odd].g.position, { y: .7, duration: .25, ease: 'power2.out' }, '<').to(ps[odd].g.position, { y: .14, duration: .35, ease: 'power2.in' })
+          .to(s.m, { emissiveIntensity: 0, duration: 1 }, '+=.6');
+        ps.forEach((p, k) => { if (k !== odd) { arm(p.armR, 1.5, .1, .3, 1.8); arm(p.armR, 0, .15, .5, 3); } });
+      },
+      update(t) { if (!busy && !calm) ptr.rotation.y += .004; },
+    };
+  };
+
+  /* ---------- Bluff: answers on placards, one of them true ---------- */
+  SCENES.bluff = g => {
+    g.add(box(5.4, .5, 1, C.ink, .3, .25, -1.9));
+    const cards = [0, 1, 2, 3].map(k => {
+      const truth = k === 2, q = group(-1.65 + k * 1.3, .5, -1.9), face = group(0, 0, 0, box(1.05, 1.55, .1, C.bone, 0, .9, 0)); [.7, .5, .62].forEach((w, i) => face.add(box(w, .09, .03, C.graphite, -.05, 1.3 - i * .22, .06, 1, .005)));
+      const back = group(0, .9, -.07, box(.95, 1.45, .03, truth ? C.tomato : C.slate)); back.rotation.y = Math.PI;
+      if (truth) { const a = box(.14, .4, .04, C.bone, -.15, -.1, .03), b = box(.14, .75, .04, C.bone, .15, .05, .03); a.rotation.z = .7; b.rotation.z = -.6; back.add(a, b); }
+      else { const a = box(.14, .8, .04, C.bone, 0, 0, .03), b = box(.14, .8, .04, C.bone, 0, 0, .03); a.rotation.z = .75; b.rotation.z = -.75; back.add(a, b); }
+      face.add(back); q.add(face); g.add(q); return face;
+    });
+    const host = put(g, figure({ top: C.ochre, pants: C.ink, style: 'long', face: 1.2 }), -3, 0, .3), qc = box(.5, .05, .7, C.bone, 0, 0, 0); qc.position.set(0, -.72, .14); qc.rotation.x = .9; host.armR.el.add(qc); pose(host.armR, .75, 1.1);
+    const pl = put(g, figure({ top: C.steel, pants: C.graphite, style: 'short', face: Math.PI - .3 }), 2.4, 0, 1.6); pose(pl.armL, .2, .6); pl.idle = [{}, { R: [.4, 2.4, .5], hx: .12 }, { hy: .4 }, { d: -.04 }];
+    let open = false;
+    const act = () => {
+        open = !open; cards.forEach((c, k) => gsap.to(c.rotation, { y: open ? Math.PI : 0, duration: .7, delay: k * .18, ease: 'power3.inOut' }));
+        if (open) arm(pl.armR, 1.3, .2, .3, .9); else arm(pl.armR, 0, .15, .4);
+        if (open) gsap.delayedCall(4, () => { if (open) act(); });
+    };
+    return { act };
+  };
+
+  /* ---------- TechHint: describe the word without the forbidden ones ---------- */
+  SCENES.guess = g => {
+    const board = group(0, 0, -2.3, box(.22, 1.4, .22, C.graphite, 0, .7, 0), box(1.2, .14, .8, C.graphite, 0, .07, 0), box(3, 2.3, .14, C.bone, 0, 2.4, 0), box(1.7, .3, .05, C.ink, 0, 3.2, .09)); g.add(board);
+    const strikes = [0, 1, 2, 3].map(k => { const y = 2.75 - k * .35, w = [1.3, 1.6, 1.1, 1.45][k]; board.add(box(w, .1, .04, C.slate, 0, y, .09)); const s = dyn(box(w + .3, .07, .05, C.tomato, 0, y, .12)); s.rotation.z = .08; board.add(s); return s; });
+    const a = put(g, figure({ top: C.tomato, pants: C.ink, style: 'bun', face: 1.45 }), -1.6, 0, .4), b = put(g, figure({ top: C.bone, pants: C.graphite, style: 'short', face: -1.45 }), 1.6, 0, .4);
+    pose(b.armR, 1, 2.2); b.idle = [{ R: [1, 2.3, .2], hx: .12 }, { R: [1, 2.3, .2], hy: -.3 }, {}, { d: .04 }]; a.idle = [{}, { L: [.9, 1, .3], R: [.9, 1, .3], hx: .1 }, { hy: .3 }, { d: -.04 }];
+    const got = dyn(box(.5, .5, .5, C.tomato, 1.6, 3.4, .4)); got.scale.setScalar(.001); g.add(got); g.add(box(1, .05, 1, C.stone, -1.6, .025, .4), box(1, .05, 1, C.stone, 1.6, .025, .4));
+    return {
+      act() {
+        strikes.forEach((s, k) => gsap.fromTo(s.scale, { x: .001 }, { x: 1, duration: .3, delay: k * .12, ease: 'power2.out' }));
+        for (let i = 0; i < 3; i++) { arm(a.armR, 2.3, .6, .22, i * .5); arm(a.armR, 1.4, 1.2, .22, i * .5 + .25); arm(a.armL, 1.6, 1.2, .22, i * .5 + .1); arm(a.armL, 2.2, .5, .22, i * .5 + .35); }
+        arm(a.armR, 0, .15, .5, 1.6); arm(a.armL, 0, .15, .5, 1.6);
+        gsap.timeline({ delay: 1.6 }).to(got.scale, { x: 1, y: 1, z: 1, duration: .35, ease: 'back.out(2.5)' }).to(got.rotation, { y: Math.PI / 2, duration: .6 }, '<').to(got.scale, { x: .001, y: .001, z: .001, duration: .3, delay: 1.2 });
+      },
+    };
+  };
+
+  /* ---------- Aptitude Rush: numbers falling like raindrops ---------- */
+  SCENES.aptitude = g => {
+    g.add(box(4.8, 5.6, .3, C.graphite, .2, 2.8, -2.6), box(4.4, 5.2, .06, C.ink, .2, 2.85, -2.43));
+    g.add(box(4.6, .4, 1.1, C.ink, .2, .2, -1.5), box(4.4, .06, .9, C.tomato, .2, .43, -1.5));
+    const N = 9, drops = Array.from({ length: N }, (_, k) => { const t = group(0, 0, -2.2, box(.82, .82, .2, k % 3 ? C.bone : C.stone, 0, 0, 0)), n = k % 4 + 1; for (let i = 0; i < n; i++) t.add(box(.13, .13, .06, k % 4 === 2 ? C.tomato : C.ink, (i % 2 - (n > 1 ? .5 : 0)) * .26, (Math.floor(i / 2) - (n > 2 ? .5 : 0)) * .26, .12)); g.add(t); return { t, lane: k % 4, off: k / N }; });
+    const p = put(g, figure({ top: C.steel, pants: C.ink, style: 'long', face: Math.PI - .2 }), .9, 0, 1.3); g.add(box(1.4, 1.1, .7, C.stone, .9, .55, .2), box(1.2, .08, .5, C.ink, .9, 1.14, .2)); pose(p.armR, .85, .9); pose(p.armL, .85, .9);
+    const st = { v: .09 }; let ph = 0;
+    return {
+      act() { gsap.timeline().to(st, { v: .3, duration: .5 }).to(st, { v: .09, duration: 2.4, delay: 1.2, ease: 'power2.inOut' }); },
+      update(t, dt) {
+        ph += (calm ? 0 : dt) * st.v;
+        drops.forEach(d => { const u = (ph + d.off) % 1; d.t.position.set(-1.35 + d.lane * .95, 5.1 - u * 4.5, -2.2); d.t.scale.setScalar(u > .9 ? Math.max(.001, (1 - u) * 10) : Math.min(1, u * 14 + .001)); });
+        if (!calm) { p.armL.j = Math.sin(t * 8) * .03; p.armR.j = Math.sin(t * 7 + 2) * .03; }
+      },
+    };
+  };
+
+  /* ---------- 2026 events, not in the 2027 list. Kept for later: quiz, chess, hunt ---------- */
   /* ---------- Quiz Arena ---------- */
   SCENES.quiz = g => {
     g.add(box(6.6, .3, 2.9, C.ink, 0, .15, .2), box(2.5, .7, 1, C.graphite, -2.4, .35, -3));

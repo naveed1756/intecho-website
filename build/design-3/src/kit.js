@@ -182,6 +182,12 @@ const TOKENS = {
   uno: g => [C.steel, C.ochre, C.sage, C.tomato].forEach((c, k) => { const q = card(c, k + 1, 1.15); q.rotation.x = Math.PI / 2; q.position.y = 1.1; const h = group(0, 0, k * .13 - .2, q); h.rotation.z = (1.5 - k) * .28; g.add(h); }),
   hunt: g => { for (let x = -2; x <= 2; x++) for (let z = -2; z <= 2; z++) { const r = Math.hypot(x, z), h = .25 + Math.max(0, Math.round((2.6 - r) * 1.6)) * .22; g.add(box(.44, h, .44, h > .9 ? C.sand : h > .5 ? C.sage : C.moss, x * .45, h / 2, z * .45)); } g.add(box(.07, 1.1, .07, C.ink, 0, 1.6, 0), box(.6, .38, .05, C.tomato, .33, 1.95, 0)); },
   twin: g => { const l = (c, s) => { const q = group(0, 0, 0, box(.56, 1.9, .8, c, -.62, .95, 0), box(.66, .56, .8, c, 0, .28, 0)); q.rotation.z = s > 0 ? 0 : Math.PI; q.position.y = s > 0 ? 0 : 1.96; return q; }; g.add(l(C.ink, 1), l(C.tomato, -1)); },
+  tender: g => { g.add(box(1.4, .3, 1, C.ink, 0, .15, 0)); const h = group(0, .9, 0, box(.18, 1.2, .18, C.wood, 0, 0, 0), cyl(.3, .3, 1, C.tomato, 0, .65, 0, 8)); h.children[1].rotation.z = Math.PI / 2; h.rotation.z = -.6; g.add(h); },
+  volt: g => g.add(box(2, .25, 1.6, C.moss, 0, .12, 0), box(1.6, .05, .1, C.sand, 0, .27, -.5), cyl(.3, .36, .3, C.graphite, .5, .4, .2, 8), cyl(.32, .24, .6, C.ochre, .5, .85, .2, 10), cyl(.3, .3, .1, C.tomato, -.5, .3, .2, 12), cyl(.3, .3, .1, C.bone, -.5, .41, .2, 12), cyl(.3, .3, .1, C.tomato, -.5, .52, .2, 12)),
+  law: g => g.add(box(.6, .6, .6, C.tomato, -.6, 1.4, 0), box(1.1, 1.1, 1.1, C.steel, .5, .55, 0), box(2.4, .06, 1.4, C.stone, 0, .03, 0)),
+  imposter: g => [0, 1, 2, 3, 4].forEach(k => { const a = k / 5 * Math.PI * 2; g.add(box(.42, k === 2 ? 1.5 : 1.1, .42, k === 2 ? C.tomato : C.bone, Math.cos(a), k === 2 ? .75 : .55, Math.sin(a))); }),
+  bluff: g => [[-.7, C.bone, .3], [0, C.tomato, 0], [.7, C.bone, -.3]].forEach(([x, c, r]) => { const q = box(.6, 1.3, .08, c, x, .75, 0); q.rotation.y = r; g.add(q); }),
+  aptitude: g => [[-.6, 1.5], [0, .8], [.6, 1.9]].forEach(([x, y], k) => g.add(box(.5, .5, .5, k === 1 ? C.tomato : C.bone, x, y, 0), box(1.9, .2, .6, C.ink, 0, .1, 0))),
   quizzard: g => g.add(box(1.7, .3, 1, C.ink, 0, .15, 0), cut('bolt', [[.1, 0], [.62, 1.02], [.14, 1.02], [.42, 1.9], [-.3, 1.9], [-.56, .78], [-.06, .78]], .42, C.tomato, 0, .3, 0)),
 };
 export const token = id => { const g = group(); TOKENS[id](g); return g; };

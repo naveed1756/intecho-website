@@ -10,13 +10,7 @@ const byId = id => EVENTS.find(e => e.id === id) || WORKSHOPS.find(e => e.id ===
 
 /* ---------- event stops ---------- */
 const spec = (...rows) => rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
-const TEXT = {
-  code: 'A hackathon with a single problem statement. Teams design, build and present a working solution before the clock runs out.',
-  quiz: 'A buzzer quiz across electronics, control systems and computing. Teams are eliminated round by round until three remain.',
-  chess: 'Rapid chess in a Swiss format. Everyone plays all five rounds, so a single loss does not end your day.',
-  uno: 'A knockout tournament at tables of four, played under one published set of house rules.',
-  hunt: 'A trail of technical clues across the MIT campus. Each answer gives you the location of the next.',
-};
+
 const arrow = d => `<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="${d > 0 ? 'M3 10h13M11 5l5 5-5 5' : 'M17 10H4M9 5l-5 5 5 5'}"/></svg>`;
 for (const el of $$('.event')) {
   el.innerHTML = `<div class="pin"><div class="copy"><div class="switch"><p>${el.dataset.stop === 'technical' ? 'Technical' : 'Non-technical'} events<span></span></p><div><button class="round prev">${arrow(-1)}</button><button class="round next">${arrow(1)}</button></div></div><h2 aria-live="polite"></h2><div class="foot"><p></p><dl class="spec"></dl><div class="row"><button class="btn" data-reg="code" aria-haspopup="dialog">Register</button><button class="link add" data-add="code"></button><button class="link more" aria-haspopup="dialog">More info</button></div></div></div></div>`;
@@ -78,7 +72,7 @@ function solve(y) {
 }
 
 /* ---------- pass builder ---------- */
-let picks = ['code', 'chess', 'uno'], cap = 3, note = '';
+let picks = ['code', 'imposter', 'uno'], cap = 3, note = '';
 $('#tickets').innerHTML = PASSES.map(p => `<button class="ticket" role="radio" data-n="${p.n}"><b>${p.name}</b><span>${p.n} events</span><span>₹${p.price}</span></button>`).join('');
 $('#chips').innerHTML = EVENTS.map(e => `<button class="chip" data-chip="${e.id}"><i></i>${e.name}</button>`).join('');
 const face = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="14" y="8" width="12" height="13"/><path d="M6 40v-6c0-5 4-9 9-9h10c5 0 9 4 9 9v6z"/></svg>';
@@ -106,12 +100,12 @@ $('#tickets').addEventListener('keydown', e => { const d = { ArrowDown: 1, Arrow
 $('#reserve').onclick = () => { note = picks.length < cap ? `Choose ${cap - picks.length} more first.` : 'This is a design preview. Nothing was booked.'; act('passes'); paint(); };
 
 /* ---------- walking through the events of a stop ---------- */
-const TINT = { code: '#d9e2e6', quiz: '#ebe6da', chess: '#dce4de', uno: '#ebe1dc', hunt: '#e0e5da' }, info = $('#info'); let sy = scrollY;
+const TINT = { code: '#d9e2e6', tender: '#ebe6da', prompt: '#e2e4dc', volt: '#dce4de', law: '#e1e3e8', imposter: '#ebe1dc', bluff: '#e6e2da', uno: '#ebe1dc', guess: '#dfe5e2', aptitude: '#e0e5da' }, info = $('#info'); let sy = scrollY;
 for (const el of $$('.event')) {
   const stop = stops.find(s => s.el === el), ids = EVENT_STOPS[stop.id], [prev, next] = $$('.round', el), n = ids.length; let k = 0;
   const show = (i, first) => {
     k = (i + n) % n; const e = byId(ids[k]), tint = new THREE.Color(TINT[e.id] || '#e4e7e5');
-    $('.switch span', el).textContent = `${k + 1} of ${n}`; $('h2', el).innerHTML = e.name.replace(' ', '<br> '); $('.foot p', el).innerHTML = `<span class="long">${TEXT[e.id] || e.blurb}</span><span class="brief">${e.blurb}</span>`; $('dl', el).innerHTML = spec(['Entry', e.team], ['Duration', e.time]); $('.add', el).dataset.add = $('.btn', el).dataset.reg = e.id;
+    $('.switch span', el).textContent = `${k + 1} of ${n}`; $('h2', el).innerHTML = e.name.replace(' ', '<br> '); $('.foot p', el).innerHTML = `<span class="long">${e.about || e.blurb}</span><span class="brief">${e.blurb}</span>`; $('dl', el).innerHTML = spec(['Entry', e.team], ['Duration', e.time]); $('.add', el).dataset.add = $('.btn', el).dataset.reg = e.id;
     prev.setAttribute('aria-label', `Previous event: ${byId(ids[(k + n - 1) % n]).name}`); next.setAttribute('aria-label', `Next event: ${byId(ids[(k + 1) % n]).name}`);
     world?.stations[stop.id].show(e.id); paint(); if (first) return;
     $('.copy', el).classList.add('used'); world?.ripple(stop.id); measure(); gsap.to(stop.col, { r: tint.r, g: tint.g, b: tint.b, duration: calm ? 0 : .9, ease: 'power2.inOut' });
@@ -120,7 +114,8 @@ for (const el of $$('.event')) {
   prev.onclick = () => show(k - 1); next.onclick = () => show(k + 1); show(0, true);
   $('.more', el).onclick = () => {
     const e = byId(ids[k]); $('#info-kind').textContent = `${e.kind} event`; $('#info-name').textContent = e.name; $('#info-add').dataset.add = e.id;
-    $('#info-spec').innerHTML = spec(['Entry', e.team], ['Duration', e.time], ['Date', 'To be announced'], ['Venue', 'To be announced']); paint(); info.showModal(); info.scrollTop = 0;
+    $('#info-spec').innerHTML = spec(['Theme', e.theme], ['Entry', e.team], ['Duration', e.time], ['Date', 'To be announced'], ['Venue', 'To be announced']);
+    $('#info-about').textContent = e.about; $('#info-rounds').innerHTML = e.rounds.map(([t, d], i) => `<li><b>${i + 1}</b><h4>${t}</h4><p>${d}</p></li>`).join(''); paint(); info.showModal(); info.scrollTop = 0;
   };
 }
 ['wheel', 'touchmove'].forEach(n => addEventListener(n, e => { if (info.open && (!e.target.closest?.('.info-in') || info.scrollHeight <= info.clientHeight)) e.preventDefault(); }, { passive: false })); // the page behind stays put

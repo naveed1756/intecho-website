@@ -24,23 +24,11 @@ Special offer for MIT students: 50% off on all events and workshops. Exclusive f
 | Silver | ₹349 | 2 events, essential access | 1FAIpQLSfkF3E5J0NivmEoeyFZMW7BvNd6Q-ULytFCTt5_yDpnK3GiZQ |
 Form URL pattern: https://docs.google.com/forms/d/e/<id>/viewform
 
-## Technical events
-| Event | Blurb | Form id |
-|---|---|---|
-| Prompt Clash | Command. Create. Conquer. Master the art of AI prompting. | 1FAIpQLScIrj3nBV9k6puhdWuBRbyx1gdRcxDcKS9kqJ4ofEN92B3ymQ |
-| Code Craze | Unleash your coding prowess in this high-intensity hackathon. | 1FAIpQLSculCkJKPQp6PDi5ndc4YFgkTmi2D07FW-PFM12Lhs4xul85A |
-| Quiz Arena | Test your ultimate technical knowledge in this high-stakes battle of wits. | 1FAIpQLSd5sMB0xBXFKvKJE71ULzYI8q4dezO5U8BEcjtnoszT7HaM3g |
-| Tech Guess | Test your technical vocabulary in this fast-paced guessing game. | 1FAIpQLSe4S3gbcyQJWmXNTBIqmNSd6RqfHOqIeTXnixgm-m7qQFuI5w |
-| Paper Presentation | Present your technical papers and innovative ideas. | 1FAIpQLSeLvZlgJaPGHpSBrGimyO0Jn2OCdZ5TFlnylSzClNvkNVHePQ |
-
-## Non-tech events
-| Event | Blurb | Form id |
-|---|---|---|
-| Treasure Hunt | Solve clues and hunt for the hidden treasure. | 1FAIpQLSeqs7HR1taI9vrmAHWeOp_zQoHlslMVb6vaArDA-9dx465J5g |
-| Uno Showdown | Battle it out in this classic card game. | 1FAIpQLSeV5mmCdF4Wu8yMbIjQNgk2f0dPI5W9yg8UfiAdTAcMrw6XbA |
-| Chess | Master the 64 squares in this strategic battle of minds. | 1FAIpQLScLYE1E8NL-0vxqAerutnmLjEUmOpKaHJq-Y-axViVPc8cylQ |
-| Twin Tactics | Sync up and win in dual challenges. | 1FAIpQLSfIGsidDolEdkbgOP7QZxcO34awK-5WJj_U7OrPLCjWFoIUCg |
-| Quizzard | Test your knowledge in this rapid-fire quiz. | 1FAIpQLSfLL6YvswrJTjl9_AywrXEjBsxpH5q_HjJfl9ibdlzZogS_Ww |
+## Events 2027 (from misc/dets/INTECHO 2027 Events Summary.pdf, still subject to change)
+Technical: CodeSpector (coding and debugging), TechTender (engineering auction), Prompt Clash (AI prompt engineering), Volt Stakes (circuit challenge), Law Breakers (applied physics).
+Non-technical: Tech Imposter (social deduction), Bluff (deception and guessing), UNO (card tournament), TechHint (word guessing), Aptitude Rush (speed and logic).
+Rounds and rules for each are in `EVENTS` in build/design-3/src/data.js. Team sizes, durations and timings are not given yet.
+Dropped from 2026: Code Craze (now CodeSpector), Quiz Arena, Tech Guess (now TechHint), Paper Presentation, Treasure Hunt, Chess, Twin Tactics, Quizzard.
 
 ## Workshops
 | Workshop | Description | Form id |
@@ -48,8 +36,9 @@ Form URL pattern: https://docs.google.com/forms/d/e/<id>/viewform
 | PMA Workshop | Hands-on workshop on Berghof PLC programming and EtherCAT communication. Learn how PLCs establish real-time device networks and witness a live rotary furnace automation demo in CODESYS. | 1FAIpQLSerjUJLcNpGaIiolj0lB3V8kRmYhYyx-tmWR7sNcfp7Xj8SGA |
 | Siemens Workshop | 3-hour hands-on workshop introducing Industry 4.0 concepts using Siemens PLC and MTAB Mechatronics stations. Real-time automation across a complete smart manufacturing process. | 1FAIpQLSeRFgzYUXG_F2hztiRHPivb8wk-BbbRvBHO9YdjPgQn8FUKAw |
 
-## IEA office bearers (2026, photos exist per person)
-Vishwa (Chairman), Kalai selvan (General Secretary), Karthikeyan (Event Coordinator), Pavithra (Program Secretary), Sanjay Kumar (Joint Treasurer), Chockalingam (Vice Chairperson), Praveen (Head of Public Relation), Manotheetha (Head of Report Team), Tharun kumar (Joint Secretary), Vasanth (PG Representative), Madesh (Head of Editing Team). Will likely change for 2027.
+## IEA office bearers 2026-27 (from misc/dets/IEA.pdf; staff not shown on the site)
+Hemakanth M (Chairperson), Raakesh K R (Vice Chairperson), Vaishnavi M (General Secretary), Gayathri V M (Joint Secretary), Gurunathan R (Program Secretary), Kathirvel R (Joint Treasurer), Barath T (Event Coordinator), Manoj Prabakar P (Head of Public Relations), Niranjana B (Head of Report Team).
+IEA logo: misc/brand/iea-logo-original.png (site copy in public/iea-logo.webp).
 
 ## Sponsors (2026)
 - Title: IndusAuto Technologies
