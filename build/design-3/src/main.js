@@ -181,7 +181,7 @@ if (world) {
       here = now; if (now !== 'hero') act(now);
       links.forEach(a => { if (a.hash === '#' + (SECTION[now] || now)) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
     } else if (!now) here = null;
-    world.frame(clock, dt, v);
+    if (!(scrollY >= solid.t && scrollY + innerHeight <= solid.t + solid.h)) world.frame(clock, dt, v); // nothing to draw while the opaque sponsor section fills the screen
     if (mx >= 0 && gsap.ticker.frame % 4 === 0) { root.style.cursor = world.pick(mx, my) ? 'pointer' : ''; mx = -1; }
   });
   const blocked = t => t.closest('a,button,input,label,p,h1,h2,dl,ul,.solid,.intro,dialog');

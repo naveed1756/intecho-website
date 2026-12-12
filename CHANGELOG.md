@@ -28,3 +28,4 @@
 - 2026-12-12: team pedestals each get a figure; look per member set in data.js.
 - 2026-12-12: female figure variant (long hair, kurta-style top) for Vaishnavi M, Gayathri V M and Niranjana B.
 - 2026-12-12: female figure reworked: kurta dropped; long hair framing the face, fringe, a plait over one shoulder, slimmer build.
+- 2026-12-12: performance: the 3D scene is not drawn while the opaque sponsor section fills the screen (was ~200 draw calls a frame for nothing).
