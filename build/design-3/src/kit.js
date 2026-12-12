@@ -94,7 +94,7 @@ export function bake(root, U) {
 /* ---------- figures: tall, faceless, cut from tapered blocks. 3.7 units is about 1.75 m ---------- */
 export const people = [];
 let seed = 0;
-export function figure({ top = C.stone, pants = C.ink, skin, hair, style, face = Math.PI / 4, seat = null, sleeves = true, bag = null, watch = true, tunic = false } = {}) {
+export function figure({ top = C.stone, pants = C.ink, skin, hair, style, face = Math.PI / 4, seat = null, sleeves = true, bag = null, watch = true, fem = false } = {}) {
   const i = seed++; skin ??= SKIN[i % 4]; hair ??= HAIR[i % 3]; style ??= ['short', 'bun', 'long'][i % 3];
   const g = new THREE.Group(); g.rotation.y = face;
   const rig = group(0, seat === null ? 1.74 : seat + .17, 0); g.add(rig);
@@ -105,17 +105,20 @@ export function figure({ top = C.stone, pants = C.ink, skin, hair, style, face =
     rig.add(hip); return { hip, knee };
   };
   const legL = limb(-.18, .12), legR = limb(.18, -.1);
-  const body = group(0, 0, 0, box(.68, .3, .4, pants, 0, .06, 0), box(.62, 1.14, .38, top, 0, .72, 0, 1.28), box(.2, .22, .22, skin, 0, 1.37, 0)); rig.add(body);
+  const tw = fem ? .54 : .62, body = group(0, 0, 0, box(fem ? .6 : .68, .3, .4, pants, 0, .06, 0), box(tw, 1.14, fem ? .34 : .38, top, 0, .72, 0, 1.28), box(.2, .22, .22, skin, 0, 1.37, 0)); rig.add(body);
   if (bag) body.add(box(.66, .84, .3, bag, 0, .78, -.4, .9));
-  if (tunic) body.add(box(.7, .62, .42, top, 0, -.02, 0, 1.2)); // a longer, kurta-style top over the hips
   const arm = s => {
     const el = group(0, -.6, 0, box(.17, .6, .2, sleeves ? top : skin, 0, -.27, 0, 1.12), box(.14, .2, .17, skin, 0, -.65, 0));
-    const sh = group(s * .47, 1.18, 0, box(.21, .72, .25, top, 0, -.27, 0, 1.1), el); body.add(sh); return { sh, el, s, p: { sh: 0, el: .15 }, j: 0 };
+    const sh = group(s * (fem ? .42 : .47), 1.18, 0, box(.21, .72, .25, top, 0, -.27, 0, 1.1), el); body.add(sh); return { sh, el, s, p: { sh: 0, el: .15 }, j: 0 };
   };
   const armL = arm(-1), armR = arm(1);
   const head = group(0, 1.46, 0, box(.47, .6, .52, skin, 0, .3, 0, 1.08), box(.55, .2, .6, hair, 0, .57, -.02, .9), box(.55, .42, .16, hair, 0, .4, -.24)); head.scale.setScalar(.84); body.add(head);
   if (style === 'bun') head.add(box(.26, .26, .26, hair, 0, .62, -.4));
-  if (style === 'long') head.add(box(.58, .74, .2, hair, 0, .18, -.27, .92), box(.1, .5, .34, hair, -.28, .3, -.12), box(.1, .5, .34, hair, .28, .3, -.12));
+  if (fem) head.add( // long hair down past the shoulders, framing the face, a plait over one shoulder and a fringe
+    box(.6, 1.15, .2, hair, 0, -.02, -.27, .92), box(.11, 1.0, .3, hair, -.29, .05, -.06), box(.11, 1.0, .3, hair, .29, .05, -.06),
+    box(.16, .5, .16, hair, .24, -.38, .2, .8), box(.13, .38, .13, hair, .24, -.8, .22, .8), box(.1, .08, .1, C.tomato, .24, -1.02, .22),
+    box(.5, .12, .08, hair, -.04, .52, .27));
+  else if (style === 'long') head.add(box(.58, .74, .2, hair, 0, .18, -.27, .92), box(.1, .5, .34, hair, -.28, .3, -.12), box(.1, .5, .34, hair, .28, .3, -.12));
   const P = { g, rig, body, head, armL, armR, legL, legR, watch, ph: i * 1.7, look: 0, sit: seat !== null, hx: 0, idle: [{}, { hy: .35, d: .05 }, {}, { hy: -.3, d: -.05 }], hold: 4 + i % 3 };
   people.push(P); return P;
 }

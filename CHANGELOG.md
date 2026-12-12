@@ -27,3 +27,4 @@
 - 2026-12-12: sponsor label panels plain, frames slightly ridged.
 - 2026-12-12: team pedestals each get a figure; look per member set in data.js.
 - 2026-12-12: female figure variant (long hair, kurta-style top) for Vaishnavi M, Gayathri V M and Niranjana B.
+- 2026-12-12: female figure reworked: kurta dropped; long hair framing the face, fringe, a plait over one shoulder, slimmer build.
