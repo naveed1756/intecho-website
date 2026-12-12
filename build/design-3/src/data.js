@@ -19,8 +19,11 @@ export const WORKSHOPS = [
   { id: 'plc', name: 'PLC and EtherCAT', kind: 'Workshop', team: 'Solo', time: 'To be announced' },
   { id: 'i40', name: 'Industry 4.0', kind: 'Workshop', team: 'Solo', time: '3 hours' },
 ];
-/* name and photo stay empty until the 2027 team is confirmed; photos go in public/team/ as square images */
-export const TEAM = ['Chairperson', 'Vice chairperson', 'General secretary', 'Joint secretary', 'Program secretary', 'Treasurer', 'Events', 'Public relations', 'Reports', 'Editing', 'PG representative'].map(role => ({ role, name: '', photo: '' }));
+/* IEA office bearers 2026-27 (from IEA.pdf); photos go in public/team/ as square images */
+export const TEAM = [
+  ['Chairperson', 'Hemakanth M'], ['Vice chairperson', 'Raakesh K R'], ['General secretary', 'Vaishnavi M'], ['Joint secretary', 'Gayathri V M'], ['Program secretary', 'Gurunathan R'],
+  ['Joint treasurer', 'Kathirvel R'], ['Event coordinator', 'Barath T'], ['Head of public relations', 'Manoj Prabakar P'], ['Head of report team', 'Niranjana B'],
+].map(([role, name]) => ({ role, name, photo: '' }));
 /* the two event stops, in the order the arrows walk through them */
 export const EVENT_STOPS = {
   technical: ['code', 'quiz', 'prompt', 'guess', 'paper'],

@@ -165,7 +165,7 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; background: var
 
 /* team, sponsors, close */
 #team .copy { width: min(36vw, 480px); }
-.crew { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: min(100%, 62vh); margin-top: 26px; }
+.crew { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: min(100%, 52vh, 400px); margin-top: 26px; }
 .crew button { aspect-ratio: 1; border-radius: 3px; overflow: hidden; }
 .crew button { position: relative; display: grid; place-items: end center; background: rgb(27 43 38 / .08); transition: background .3s; }
 .crew svg { width: 78%; fill: rgb(27 43 38 / .2); transition: fill .3s; }
@@ -300,7 +300,7 @@ html.opening { scrollbar-color: var(--tomato) var(--tomato); }
   .chip { gap: 10px; padding: 0; white-space: nowrap; }
   #passes .row { margin-top: 8px; gap: 16px; min-height: 54px; }
   #passes #status { font-size: .8125rem; line-height: 1.35; }
-  .crew { grid-template-columns: repeat(6, 1fr); gap: 6px; width: 100%; margin-top: 12px; }
+  .crew { grid-template-columns: repeat(5, 1fr); gap: 6px; width: 100%; margin-top: 12px; }
   .who { gap: 12px; padding-bottom: 4px; }
   .who b { font-size: 1rem; }
   #team .note { display: none; }

@@ -205,10 +205,10 @@ export function buildStations({ scene, stations, hits, put, echo, wpos, calm, ad
     };
   });
 
-  /* ---------- team: eleven places, one figure ---------- */
+  /* ---------- team: nine places, one figure ---------- */
   add('team', 6, g => {
-    const spots = [[1, 0, 2.6], [2, 0, 2.1], [0, 0, 2.1], [3, 0, 1.6], [0, 1, 1.5], [1, 1, 1.7], [2, 1, 1.4], [3, 1, 1.1], [0, 2, .8], [1, 2, 1], [2, 2, .6]];
-    const ps = spots.map(([c, r, h]) => { const m = surface({ color: C.ink }), q = group((c - 1.5) * 1.7, 0, (r - 1) * 1.9 - .2, box(1.45, h, 1.45, C.bone, 0, h / 2, 0), dyn(box(1.45, .12, 1.45, m, 0, h + .06, 0))); g.add(q); return { q, m, h }; });
+    const spots = [[1, 0, 2.6], [0, 0, 2.1], [2, 0, 2.1], [1, 1, 1.8], [0, 1, 1.5], [2, 1, 1.4], [1, 2, 1.1], [0, 2, .8], [2, 2, .6]]; // one block per office bearer, chairperson on top
+    const ps = spots.map(([c, r, h]) => { const m = surface({ color: C.ink }), q = group((c - 1) * 1.8, 0, (r - 1) * 1.9 - .2, box(1.45, h, 1.45, C.bone, 0, h / 2, 0), dyn(box(1.45, .12, 1.45, m, 0, h + .06, 0))); g.add(q); return { q, m, h }; });
     const p = put(ps[0].q, figure({ top: C.tomato, pants: C.ink, style: 'short', face: .7 }), 0, 2.72, 0); pose(p.armR, .1, .15); const hips = [0, .1, 1.1, .6]; p.idle = [{}, { L: hips, R: hips }, { L: hips, R: hips, hy: .4 }, { hy: -.3, d: .05 }]; const ink = new THREE.Color(C.ink), hot = new THREE.Color(C.tomato);
     return {
       hop(i) { ps.forEach((s, k) => { gsap.to(s.m.color, k === i ? { r: hot.r, g: hot.g, b: hot.b, duration: .3 } : { r: ink.r, g: ink.g, b: ink.b, duration: .5 }); gsap.to(s.q.position, { y: k === i ? .4 : 0, duration: calm ? 0 : .6, ease: 'expo.out' }); }); },
