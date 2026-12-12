@@ -1,15 +1,16 @@
 import * as THREE from 'three';
 import gsap from 'gsap';
-import { C, box, cyl, group, dyn, figure, pose, glyph, card, token, surface, bake, PIECES } from './kit.js';
+import { C, box, cyl, cut, group, dyn, figure, pose, glyph, card, token, surface, bake, PIECES } from './kit.js';
 import { EVENT_STOPS } from './data.js';
-import { PATH, BACK, FLOOR } from './world.js';
+import { PATH, BACK, FLOOR, P } from './world.js';
+import { SPONSORS } from './data.js';
 
 const clamp = THREE.MathUtils.clamp;
 const lit = (c, e = 0) => surface({ color: c, emissive: c, emissiveIntensity: e });
 
 export function buildStations({ scene, stations, hits, put, echo, wpos, calm, addFloor }) {
-  const add = (id, i, build, n) => {
-    const g = group(PATH[i].x - BACK, FLOOR, PATH[i].z - BACK); scene.add(g); addFloor(id, i, n);
+  const add = (id, i, build, n, lift) => {
+    const g = group(PATH[i].x - BACK, FLOOR, PATH[i].z - BACK); scene.add(g); addFloor(id, i, n, lift);
     stations[id] = { id, g, ...build(g) }; hits.push({ obj: g, act: () => stations[id].act?.() });
   };
   const arm = (a, sh, el, d = .4, at = 0) => { gsap.to(a.p, { sh, el, duration: d, delay: at, ease: 'power3.inOut', overwrite: 'auto' }); };
@@ -380,8 +381,45 @@ export function buildStations({ scene, stations, hits, put, echo, wpos, calm, ad
     };
   });
 
+  /* ---------- sponsors: three steps raised out of the floor tiles, one plaque per sponsor, raised as you scroll ---------- */
+  {
+    const n = 10, LIFT = [2.1, 2.1, 2.1, 1.2, 1.2, 1.2, .5, .5, .5, 0], row = r => (r - (n - 1) / 2) * P; // tile rows, back to front
+    const BODY = { 1: C.tomato, 2: C.steel, 3: C.sage }, SIZE = { 1: [3.4, 2.3], 2: [1.36, 1.45], 3: [1.75, .95] }, AT = { 1: [row(1), LIFT[0]], 2: [row(4), LIFT[3]], 3: [row(7), LIFT[6]] };
+    const MARK = [ // stand-in logos, raised from the face; s = size
+      (s, c) => [cyl(s * .26, s * .26, .1, c, -s * .14, 0, 0, 14), box(s * .32, s * .48, .1, c, s * .2, 0, 0)],
+      (s, c) => [cut('m1', [[-.5, -.42], [.5, -.42], [0, .46]].map(([x, y]) => [x * s, y * s]), .1, c)],
+      (s, c) => [cyl(s * .45, s * .45, .1, c, 0, 0, 0, 18), cyl(s * .2, s * .2, .12, C.bone, 0, 0, 0, 14)],
+      (s, c) => [box(s * .8, s * .17, .1, c, 0, s * .3, 0), box(s * .55, s * .17, .1, c, -s * .125, 0, 0), box(s * .3, s * .17, .1, c, -s * .25, -s * .3, 0)],
+      (s, c) => [box(s * .36, s * .36, .1, c, -s * .22, -s * .22, 0), box(s * .36, s * .36, .1, c, s * .22, s * .22, 0), cyl(s * .17, s * .17, .1, c, s * .22, -s * .22, 0, 12)],
+      (s, c) => { const d = box(s * .62, s * .62, .1, c); d.rotation.z = Math.PI / 4; return [d]; },
+      (s, c) => [box(s * .78, s * .78, .1, c, 0, 0, 0, .9)],
+      (s, c) => [cut('m7', [[-.42, -.45], [-.42, .45], [-.16, .45], [.18, -.02], [.18, .45], [.42, .45], [.42, -.45], [.16, -.45], [-.18, .02], [-.18, -.45]].map(([x, y]) => [x * s, y * s]), .1, c)],
+    ];
+    add('sponsors', 7, g => {
+      const tiers = { 1: [], 2: [], 3: [] }; SPONSORS.forEach((s, i) => tiers[s.tier].push(i));
+      const plaques = [];
+      for (const t of [3, 2, 1]) tiers[t].forEach((i, k, all) => {
+        const [w, h] = SIZE[t], [z, y] = AT[t], gap = t === 1 ? 0 : (6.6 - all.length * w) / (all.length - 1), x = all.length === 1 ? 0 : -3.3 + w / 2 + k * (w + gap);
+        const q = group(x, y, z), lift = group(0, 0, 0); q.add(lift); g.add(q);
+        lift.add(box(w + .14, .16, .78, C.graphite, 0, .08, 0), box(w, h, .36, BODY[t], 0, .16 + h / 2, -.06, t === 1 ? .9 : .94), box(w - (t === 1 ? .34 : .3), h - (t === 1 ? .4 : .34), .07, C.bone, 0, .16 + h / 2, .14));
+        lift.add(box(w, .07, .4, t === 1 ? C.bone : C.graphite, 0, .19 + h, -.06)); // a lip along the top
+        const ms = t === 1 ? 1.15 : t === 2 ? .62 : .5, face = .21, mark = group(0, .16 + h / 2, face, ...MARK[i % MARK.length](ms, t === 1 ? C.tomato : C.ink));
+        mark.children.forEach(o => { if (o.geometry?.type === 'CylinderGeometry') o.rotation.x = Math.PI / 2; }); lift.add(mark);
+        plaques.push(lift);
+      });
+      const st = { p: 1, act() { if (!calm) plaques.forEach((l, k) => gsap.timeline({ delay: k * .06 }).to(l.position, { y: .35, duration: .28, ease: 'power3.out' }).to(l.position, { y: 0, duration: .6, ease: 'power3.inOut' })); echo(g.position.x, g.position.z, 8, FLOOR + .03); } };
+      let done = false;
+      st.update = () => {
+        const N = plaques.length, p = clamp(st.p, 0, 1);
+        plaques.forEach((l, k) => { const v = clamp(p * N - k * .85, 0, 1), e = 1 - (1 - v) ** 3; l.scale.y = Math.max(.001, e); l.visible = v > .01; });
+        if (p >= 1 && !done) { done = true; echo(g.position.x, g.position.z, 8, FLOOR + .03); } else if (p < .2) done = false;
+      };
+      return st;
+    }, n, (u, w) => LIFT[w]);
+  }
+
   /* ---------- finale: the transmitter ---------- */
-  add('finale', 7, g => {
+  add('finale', 8, g => {
     const H = 7.4, b = 1.25, t = .34, leg = (x0, z0, x1, z1, y0, y1, w, c) => { const a = new THREE.Vector3(x0, y0, z0), e = new THREE.Vector3(x1, y1, z1), m = box(w, a.distanceTo(e), w, c, 0, 0, 0, 1, .01); m.position.copy(a).lerp(e, .5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), e.clone().sub(a).normalize()); g2.add(m); };
     const g2 = group(-.8, 0, -.9); g.add(g2); g2.add(box(3.6, .5, 3.6, C.graphite, 0, .25, 0)); const w = y => b + (t - b) * y / H, cs = [[1, 1], [1, -1], [-1, -1], [-1, 1]], lv = [0, 1.5, 2.9, 4.2, 5.4, 6.5, H];
     cs.forEach(([x, z]) => leg(x * b, z * b, x * t, z * t, .5, H + .5, .16, C.bone));

@@ -9,7 +9,7 @@ export const P = .74;          // pitch of the square grid everything sits on
 export const BACK = 6.5 * P;   // each scene is centred this far behind its corner of the path
 export const FLOOR = .4;       // top of a scene's floor
 // hero, about, technical, non-technical, workshop, passes, team, finale (in grid cells)
-export const PATH = [[-24, 0], [20, 0], [57, 0], [57, 30], [87, 30], [87, 60], [117, 60], [117, 90]].map(([x, z]) => new V3(x * P, 0, z * P));
+export const PATH = [[-24, 0], [20, 0], [57, 0], [57, 30], [87, 30], [87, 60], [117, 60], [117, 90], [147, 90]].map(([x, z]) => new V3(x * P, 0, z * P));
 const rnd = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 
 export function createWorld(canvas) {
@@ -46,11 +46,11 @@ export function createWorld(canvas) {
     total += n * P; starts.push(total);
   }
   const floors = {}; // scene floors share the same grid
-  const addFloor = (id, i, n = 10) => {
+  const addFloor = (id, i, n = 10, lift) => { // lift(u, w): extra height for a tile, to build steps out of the floor itself
     const cx = PATH[i].x - BACK, cz = PATH[i].z - BACK, f = { hit: -9, k: null }; floors[id] = f;
     for (let u = 0; u < n; u++) for (let w = 0; w < n; w++) {
       const x = cx + (u - (n - 1) / 2) * P, z = cz + (w - (n - 1) / 2) * P;
-      tiles.push({ x, z, f, d: Math.hypot(x - PATH[i].x, z - PATH[i].z), tone: rnd(x * 3.7 + z * 9.1) });
+      tiles.push({ x, z, f, d: Math.hypot(x - PATH[i].x, z - PATH[i].z), tone: rnd(x * 3.7 + z * 9.1), lift: lift ? lift(u, w) : 0 });
     }
   };
   const tileMesh = new THREE.InstancedMesh(boxGeo(1, 1, 1, 1, .035).clone().translate(0, .5, 0), surface(), tiles.length);
@@ -159,7 +159,7 @@ export function createWorld(canvas) {
       if (q.f) {
         const k = q.f.k; if (k === null || k < .02) continue;
         const g = clamp(k * 1.7 - q.d * .07, 0, 1), T = t - q.f.hit, w = T < 2 ? Math.exp(-(((q.d - T * 9) / 1.3) ** 2)) * (1 - T / 2) : 0;
-        if (g <= 0) continue; h = FLOOR * g - w * .1; s = .715 * (.5 + g * .5);
+        if (g <= 0) continue; h = (FLOOR + q.lift) * g - w * .1; s = .715 * (.5 + g * .5);
         col.copy(K.bone).lerp(K.stone, q.tone * .55); if (w > .01) col.lerp(K.tomato, w * .9);
       } else {
         const a = q.s - S + q.j, f = 1 - smooth(a, -1.6, 1.4), idle = calm ? 0 : Math.sin(t * 2.2 + q.s * 1.4) * .12, e = Math.exp(-((a / 1.5) ** 2)) * (1 + idle + boost.v * .8), tail = f * Math.exp(Math.min(0, a) / 5.5);
