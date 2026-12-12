@@ -17,3 +17,4 @@
 - Design 3 mobile round (naveed's phone screenshots): every scene is fully visible on phones, text blocks shortened, pass page rebuilt with pass cards and a swipeable event strip, swipe to change event, INTECHO on one line on the opening page, layout follows the address bar.
 - 2026-12-12, design 3 round 5 (naveed): Register button and form on every event and workshop, button press jiggle with a few squares on the main actions, team photo grid, sponsors as tiered raised blocks, map pin and Directions link to MIT in Google Maps. `build/design-3-v2` now holds the mobile-round version from before this round.
 - 2026-12-12, round 6: button press is now a boink plus an ink-like colour spread (the squares are gone); team name and role sit on a line above the photos on laptops too; project put under git.
+- 2026-12-12: removed the ink colour spread on button press at naveed's request; the boink stays.

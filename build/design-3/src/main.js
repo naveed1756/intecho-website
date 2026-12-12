@@ -141,21 +141,7 @@ regForm.onsubmit = e => { e.preventDefault(); $('#reg-status').textContent = 'Th
 reg.addEventListener('click', e => { if (e.target === reg || e.target.closest('[data-close]')) reg.close(); });
 ['wheel', 'touchmove'].forEach(n => addEventListener(n, e => { if (reg.open && (!e.target.closest?.('.info-in') || reg.scrollHeight <= reg.clientHeight)) e.preventDefault(); }, { passive: false }));
 
-/* ---------- buttons give a little when pressed, and colour bleeds through them like ink from the press point ---------- */
-document.body.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>');
-const bleed = $('#ink feDisplacementMap'), INK = new THREE.Color();
-document.addEventListener('pointerdown', e => {
-  const b = e.target.closest('.btn, .round'); if (calm || !b || e.button) return;
-  const r = b.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, d = 2.3 * Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y));
-  INK.setStyle(getComputedStyle(b).backgroundColor); const warm = INK.r > .7 && INK.g < .5; // pressing a tomato button spreads ink, any other spreads tomato
-  b.querySelector('.ink')?.remove(); const q = document.createElement('span'); q.className = 'ink'; q.style.cssText = `left:${x - d / 2}px;top:${y - d / 2}px;width:${d}px;height:${d}px;background:${warm ? 'var(--ink)' : 'var(--tomato)'}`;
-  b.prepend(q); b.classList.add('inked'); gsap.delayedCall(.12, () => { if (q.isConnected) b.style.color = warm ? '#fff' : '#14201c'; }); // the text turns once the ink reaches it
-  gsap.fromTo(bleed, { attr: { scale: 34 } }, { attr: { scale: 0 }, duration: .75, ease: 'power2.out', overwrite: true });
-  gsap.timeline({ onComplete: () => { q.remove(); if (!b.querySelector('.ink')) { b.classList.remove('inked'); b.style.color = ''; } } })
-    .fromTo(q, { scale: 0 }, { scale: 1, duration: .6, ease: 'power2.out' })
-    .to(q, { opacity: 0, duration: .45, delay: .35, ease: 'power1.in' })
-    .add(() => { b.style.color = ''; }, '-=.3');
-});
+/* ---------- buttons give a little when pressed ---------- */
 document.addEventListener('click', e => {
   const b = e.target.closest('.btn, .round, .ticket'); if (calm || !b) return;
   gsap.fromTo(b, { scaleX: 1.07, scaleY: .86 }, { scaleX: 1, scaleY: 1, duration: .6, ease: 'elastic.out(1.15, .35)', overwrite: true, clearProps: 'transform' });

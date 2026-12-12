@@ -122,9 +122,7 @@ p { text-wrap: pretty; max-width: 44ch; }
 .mates { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; }
 .mates h3 { grid-column: 1 / -1; margin: 10px 0 -4px; }
 .mates:empty { display: none; }
-.btn, .round { position: relative; isolation: isolate; overflow: hidden; }
-.ink { position: absolute; z-index: -1; border-radius: 50%; pointer-events: none; filter: url(#ink); }
-.inked { transition: background .25s, border-color .25s, color .15s; }
+
 .link.add.on::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 8px; background: var(--tomato); vertical-align: 1px; }
 
 /* workshops */
