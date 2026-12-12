@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import gsap from 'gsap';
 import { C, box, cyl, group, dyn, figure, pose, glyph, card, token, surface, bake, PIECES } from './kit.js';
-import { EVENT_STOPS } from './data.js';
+import { EVENT_STOPS, TEAM } from './data.js';
 import { PATH, BACK, FLOOR } from './world.js';
 
 const clamp = THREE.MathUtils.clamp;
@@ -373,9 +373,10 @@ export function buildStations({ scene, stations, hits, put, echo, wpos, calm, ad
   add('team', 6, g => {
     const spots = [[1, 0, 2.6], [0, 0, 2.1], [2, 0, 2.1], [1, 1, 1.8], [0, 1, 1.5], [2, 1, 1.4], [1, 2, 1.1], [0, 2, .8], [2, 2, .6]]; // one block per office bearer, chairperson on top
     const ps = spots.map(([c, r, h]) => { const m = surface({ color: C.ink }), q = group((c - 1) * 1.8, 0, (r - 1) * 1.9 - .2, box(1.45, h, 1.45, C.bone, 0, h / 2, 0), dyn(box(1.45, .12, 1.45, m, 0, h + .06, 0))); g.add(q); return { q, m, h }; });
-    const p = put(ps[0].q, figure({ top: C.tomato, pants: C.ink, style: 'short', face: .7 }), 0, 2.72, 0); pose(p.armR, .1, .15); const hips = [0, .1, 1.1, .6]; p.idle = [{}, { L: hips, R: hips }, { L: hips, R: hips, hy: .4 }, { hy: -.3, d: .05 }]; const ink = new THREE.Color(C.ink), hot = new THREE.Color(C.tomato);
+    const TOPS = [C.bone, C.steel, C.stone, C.sage, C.ochre, C.slate, C.bone, C.sand, C.steel], hips = [0, .1, 1.1, .6]; // one figure per office bearer; looks come from TEAM in data.js
+    ps.forEach((s, k) => { const m = TEAM[k] || {}, p = put(s.q, figure({ top: TOPS[k % TOPS.length], pants: k % 3 ? C.ink : C.graphite, style: m.look || 'short', face: .7 + (k % 3 - 1) * .25 }), 0, s.h + .12, 0); p.g.scale.setScalar(.8); s.p = p; pose(p.armR, .1, .15); p.idle = k % 2 ? [{}, { hy: .35 }, { L: hips, R: hips }, { d: -.04 }] : [{}, { L: hips, R: hips }, { L: hips, R: hips, hy: .4 }, { hy: -.3, d: .05 }]; }); const ink = new THREE.Color(C.ink), hot = new THREE.Color(C.tomato);
     return {
-      hop(i) { ps.forEach((s, k) => { gsap.to(s.m.color, k === i ? { r: hot.r, g: hot.g, b: hot.b, duration: .3 } : { r: ink.r, g: ink.g, b: ink.b, duration: .5 }); gsap.to(s.q.position, { y: k === i ? .4 : 0, duration: calm ? 0 : .6, ease: 'expo.out' }); }); },
+      hop(i) { ps.forEach((s, k) => { gsap.to(s.m.color, k === i ? { r: hot.r, g: hot.g, b: hot.b, duration: .3 } : { r: ink.r, g: ink.g, b: ink.b, duration: .5 }); gsap.to(s.q.position, { y: k === i ? .4 : 0, duration: calm ? 0 : .6, ease: 'expo.out' }); if (k === i) { arm(s.p.armR, 2.9, .1, .35); arm(s.p.armR, .1, .15, .5, 1.1); } }); },
       act() { if (!calm) ps.forEach((s, k) => gsap.timeline({ delay: k * .05 }).to(s.q.position, { y: .3, duration: .3, ease: 'power3.out' }).to(s.q.position, { y: 0, duration: .6, ease: 'power3.inOut' })); },
     };
   });

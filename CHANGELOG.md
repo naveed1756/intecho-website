@@ -25,3 +25,4 @@
 - 2026-12-12: sponsors back to the CSS stepped stand (3D-path version dropped, PATH back to 8 points); plaques now grained and tier-coloured with the name under the logo; steps are rows of small cubes with a click ripple. Scroll dashes kept.
 - 2026-12-12: sponsor tiers now muted gold, silver and pale blue; pixel grain tile matched to the 3D surface grain.
 - 2026-12-12: sponsor label panels plain, frames slightly ridged.
+- 2026-12-12: team pedestals each get a figure; look per member set in data.js.

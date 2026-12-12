@@ -56,7 +56,7 @@ export const WORKSHOPS = [
 export const TEAM = [
   ['Chairperson', 'Hemakanth M'], ['Vice chairperson', 'Raakesh K R'], ['General secretary', 'Vaishnavi M'], ['Joint secretary', 'Gayathri V M'], ['Program secretary', 'Gurunathan R'],
   ['Joint treasurer', 'Kathirvel R'], ['Event coordinator', 'Barath T'], ['Head of public relations', 'Manoj Prabakar P'], ['Head of report team', 'Niranjana B'],
-].map(([role, name]) => ({ role, name, photo: '' }));
+].map(([role, name]) => ({ role, name, photo: '', look: 'short' })); // look: the 3D figure's hair, 'short', 'bun' or 'long'
 /* the two event stops, in the order the arrows walk through them */
 export const EVENT_STOPS = {
   technical: ['code', 'tender', 'prompt', 'volt', 'law'],
