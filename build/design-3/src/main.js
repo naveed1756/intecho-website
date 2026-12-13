@@ -125,7 +125,7 @@ for (const el of $$('.event')) {
   const stop = stops.find(s => s.el === el), ids = EVENT_STOPS[stop.id], [prev, next] = $$('.round', el), n = ids.length; let k = 0;
   const show = (i, first) => {
     k = (i + n) % n; const e = byId(ids[k]), tint = new THREE.Color(TINT[e.id] || '#e4e7e5');
-    $('.switch span', el).textContent = `${k + 1} of ${n}`; $('h2', el).innerHTML = e.name.replace(' ', '<br> '); $('.foot p', el).innerHTML = `<span class="long">${e.about || e.blurb}</span><span class="brief">${e.blurb}</span>`; $('dl', el).innerHTML = spec(['Entry', e.team], ['Duration', e.time]); $('.add', el).dataset.add = $('.btn', el).dataset.reg = e.id;
+    $('.switch span', el).textContent = `${k + 1} of ${n}`; $('h2', el).innerHTML = e.name.replace(' ', '<br> '); $('.foot p', el).innerHTML = `<span class="long">${e.about || e.blurb}</span><span class="brief">${e.blurb}</span>`; $('dl', el).innerHTML = spec(['Fee', `₹${e.fee}`], ['Team', e.team], ['Duration', e.time]); $('.add', el).dataset.add = $('.btn', el).dataset.reg = e.id;
     prev.setAttribute('aria-label', `Previous event: ${byId(ids[(k + n - 1) % n]).name}`); next.setAttribute('aria-label', `Next event: ${byId(ids[(k + 1) % n]).name}`);
     world?.stations[stop.id].show(e.id); paint(); if (first) return;
     $('.copy', el).classList.add('used'); world?.ripple(stop.id); measure(); gsap.to(stop.col, { r: tint.r, g: tint.g, b: tint.b, duration: calm ? 0 : .9, ease: 'power2.inOut' });
@@ -134,7 +134,7 @@ for (const el of $$('.event')) {
   prev.onclick = () => show(k - 1); next.onclick = () => show(k + 1); show(0, true);
   $('.more', el).onclick = () => {
     const e = byId(ids[k]); $('#info-kind').textContent = `${e.kind} event`; $('#info-name').textContent = e.name; $('#info-add').dataset.add = e.id;
-    $('#info-spec').innerHTML = spec(['Theme', e.theme], ['Entry', e.team], ['Duration', e.time], ['Date', 'To be announced'], ['Venue', 'To be announced']);
+    $('#info-spec').innerHTML = spec(['Theme', e.theme], ['Fee', `₹${e.fee}${e.size[1] > 1 ? ' per team' : ''}`], ['Team', e.team], ['Duration', e.time], ['Date', 'To be announced'], ['Venue', 'To be announced']);
     $('#info-about').textContent = e.about; $('#info-rounds').innerHTML = e.rounds.map(([t, d], i) => `<li><b>${i + 1}</b><h4>${t}</h4><p>${d}</p></li>`).join(''); paint(); info.showModal(); info.scrollTop = 0;
   };
 }
@@ -142,17 +142,52 @@ for (const el of $$('.event')) {
 $('#info-close').onclick = () => info.close(); info.onclick = e => { if (e.target === info) info.close(); };
 
 /* ---------- register for one event or workshop: the form is laid out, nothing is sent yet ---------- */
-const reg = $('#reg'), regForm = $('#reg-form'), MATES = { 'Teams of two': 1, 'Teams of three': 2, 'Teams of four': 3, 'Up to three': 2 };
+const reg = $('#reg'), regForm = $('#reg-form'), mates = $('#reg-mates');
+/* team members: pick a team size if the event allows a range, then fill in one member at a time, switched with arrows */
+let team = { n: 1, at: 0 };
+const mateFields = i => `<fieldset class="mate" data-i="${i}" hidden><legend class="sr">Member ${i + 2}</legend>
+  <label class="wide"><span>Name</span><input name="m${i}-name" autocomplete="off" data-need></label>
+  <label class="wide"><span>College</span><input name="m${i}-college" data-need></label>
+  <label><span>Email</span><input name="m${i}-email" type="email" data-need></label>
+  <label><span>Phone</span><input name="m${i}-phone" type="tel" data-need></label></fieldset>`;
+const filled = p => [...$$('[data-need]', p)].every(x => x.value.trim() && x.checkValidity());
+const paintTeam = dir => {
+  const k = team.n - 1, panels = $$('.mate', mates);
+  panels.forEach((p, i) => { p.hidden = i !== team.at; $$('[data-need]', p).forEach(x => x.disabled = i >= k); });
+  $('.mate-nav p', mates).innerHTML = `Member <b>${team.at + 2}</b> of ${team.n}`;
+  $$('.size button', mates).forEach(b => b.setAttribute('aria-checked', +b.dataset.n === team.n));
+  $('.dots', mates).innerHTML = panels.slice(0, k).map((p, i) => `<i class="${filled(p) ? 'done' : ''}${i === team.at ? ' now' : ''}"></i>`).join('');
+  const [prev, next] = $$('.mate-nav .round', mates); prev.disabled = team.at === 0; next.disabled = team.at >= k - 1; mates.classList.toggle('one', k < 2);
+  if (dir && !calm) gsap.fromTo(panels[team.at], { opacity: 0, x: 18 * dir }, { opacity: 1, x: 0, duration: .45, ease: 'expo.out', clearProps: 'all' });
+};
+const setTeam = x => {
+  const [lo, hi] = x.size || [1, 1]; team = { n: lo, at: 0, hi };
+  if (hi < 2) { mates.innerHTML = ''; return; }
+  mates.innerHTML = `<h3>Team members</h3>` + (lo < hi ? `<div class="size"><span>Team size, including you</span><div role="radiogroup" aria-label="Team size">${Array.from({ length: hi - lo + 1 }, (_, i) => `<button type="button" role="radio" data-n="${lo + i}">${lo + i}</button>`).join('')}</div></div>` : '')
+    + `<div class="mate-nav"><button type="button" class="round" aria-label="Previous member">${arrow(-1)}</button><p></p><button type="button" class="round next" aria-label="Next member">${arrow(1)}</button></div>`
+    + Array.from({ length: hi - 1 }, (_, i) => mateFields(i)).join('') + '<div class="dots" aria-hidden="true"></div>';
+  paintTeam();
+};
+mates.addEventListener('click', e => {
+  const s = e.target.closest('.size button'), r = e.target.closest('.mate-nav .round');
+  if (s) { team.n = +s.dataset.n; team.at = Math.min(team.at, team.n - 2); paintTeam(); }
+  if (r && !r.disabled) { const d = r.classList.contains('next') ? 1 : -1; team.at += d; paintTeam(d); }
+});
+mates.addEventListener('input', () => paintTeam());
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-reg]'); if (!b) return; const x = byId(b.dataset.reg), n = MATES[x.team] || 0;
+  const b = e.target.closest('[data-reg]'); if (!b) return; const x = byId(b.dataset.reg);
   if (info.open) info.close();
   $('#reg-kind').textContent = x.kind === 'Workshop' ? 'Workshop registration' : `${x.kind} event registration`; $('#reg-name').textContent = x.name;
-  $('#reg-spec').innerHTML = spec(['Entry', x.team], ['Duration', x.time], ['Fee', 'To be announced'], ['Date', 'To be announced']);
+  const fee = x.fee ? `₹${x.fee}${x.size[1] > 1 ? ' per team' : ''}` : 'To be announced';
+  $('#reg-spec').innerHTML = spec(['Fee', fee], ['Team', x.team], ['Duration', x.time], ['Date', 'To be announced']);
   $('#reg-aside').innerHTML = x.kind === 'Workshop' ? 'Workshop seats are limited and given in order of registration.' : 'This registers you for this event only. A pass covers two to four events for less per event. <a href="#passes" class="link" data-close>See passes</a>';
-  $('#reg-mates').innerHTML = n ? `<h3>Team members${x.team === 'Up to three' ? ', if any' : ''}</h3>` + Array.from({ length: n }, (_, i) => `<label><span>Member ${i + 2}</span><input name="m${i}" ${x.team === 'Up to three' ? '' : 'required'}></label>`).join('') : '';
-  regForm.reset(); $('#reg-status').textContent = 'Fee and payment details will be added once confirmed.'; reg.showModal(); reg.scrollTop = 0;
+  regForm.reset(); setTeam(x); $('#reg-status').textContent = x.fee ? `Fee ${fee}. Payment details will be added once confirmed.` : 'Fee and payment details will be added once confirmed.'; reg.showModal(); reg.scrollTop = 0;
 });
-regForm.onsubmit = e => { e.preventDefault(); $('#reg-status').textContent = 'This is a design preview. Nothing was sent.'; };
+regForm.onsubmit = e => {
+  e.preventDefault(); const gap = $$('.mate', mates).slice(0, team.n - 1).findIndex(p => !filled(p));
+  if (gap >= 0) { const d = Math.sign(gap - team.at); team.at = gap; paintTeam(d); $('#reg-status').textContent = `Fill in member ${gap + 2}'s details first.`; $('[data-need]', $$('.mate', mates)[gap]).focus(); return; }
+  $('#reg-status').textContent = 'This is a design preview. Nothing was sent.';
+};
 reg.addEventListener('click', e => { if (e.target === reg || e.target.closest('[data-close]')) reg.close(); });
 ['wheel', 'touchmove'].forEach(n => addEventListener(n, e => { if (reg.open && (!e.target.closest?.('.info-in') || reg.scrollHeight <= reg.clientHeight)) e.preventDefault(); }, { passive: false }));
 

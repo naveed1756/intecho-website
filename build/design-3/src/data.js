@@ -43,6 +43,13 @@ export const EVENTS = [
     about: 'A test of speed and logic. Quick aptitude questions first, then a maths round where the sums keep falling until you solve them.',
     rounds: [['Rapid Aptitude', 'Short aptitude and logic questions against the clock.'], ['Math Rush', 'Solve falling sums before they reach the bottom, like Math Raindrops.']] },
 ];
+/* PLACEHOLDERS, replace with the real values: registration fee in rupees, and team size as [smallest, largest] (1, 1 = solo) */
+const ENTRY = {
+  code: [100, 2, 3], tender: [100, 2, 4], prompt: [100, 1, 2], volt: [100, 2, 3], law: [100, 2, 3],
+  imposter: [100, 2, 2], bluff: [100, 2, 3], uno: [50, 1, 1], guess: [100, 2, 2], aptitude: [100, 1, 2],
+};
+export const teamLabel = ([lo, hi]) => hi === 1 ? 'Solo' : lo === hi ? `Team of ${lo}` : `Team of ${lo}–${hi}`;
+EVENTS.forEach(e => { const [fee, lo, hi] = ENTRY[e.id]; Object.assign(e, { fee, size: [lo, hi], team: teamLabel([lo, hi]) }); });
 export const PASSES = [
   { id: 'silver', name: 'Silver', price: 349, n: 2 },
   { id: 'gold', name: 'Gold', price: 499, n: 3 },

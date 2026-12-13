@@ -27,7 +27,7 @@ Form URL pattern: https://docs.google.com/forms/d/e/<id>/viewform
 ## Events 2027 (from misc/dets/INTECHO 2027 Events Summary.pdf, still subject to change)
 Technical: CodeSpector (coding and debugging), TechTender (engineering auction), Prompt Clash (AI prompt engineering), Volt Stakes (circuit challenge), Law Breakers (applied physics).
 Non-technical: Tech Imposter (social deduction), Bluff (deception and guessing), UNO (card tournament), TechHint (word guessing), Aptitude Rush (speed and logic).
-Rounds and rules for each are in `EVENTS` in build/design-3/src/data.js. Team sizes, durations and timings are not given yet.
+Rounds and rules for each are in `EVENTS` in build/design-3/src/data.js. Fees and team sizes are PLACEHOLDERS in `ENTRY` in the same file (₹100 each, UNO ₹50; sizes guessed). Durations and timings are not given yet.
 Dropped from 2026: Code Craze (now CodeSpector), Quiz Arena, Tech Guess (now TechHint), Paper Presentation, Treasure Hunt, Chess, Twin Tactics, Quizzard.
 
 ## Workshops
