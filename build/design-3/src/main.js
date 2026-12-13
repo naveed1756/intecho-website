@@ -143,18 +143,20 @@ $('#info-close').onclick = () => info.close(); info.onclick = e => { if (e.targe
 
 /* ---------- register for one event or workshop: the form is laid out, nothing is sent yet ---------- */
 const reg = $('#reg'), regForm = $('#reg-form'), mates = $('#reg-mates');
-/* team members: pick a team size if the event allows a range, then fill in one member at a time, switched with arrows */
+/* every member, you included, fills in the same details; with a team, one member at a time, switched with arrows */
 let team = { n: 1, at: 0 };
-const mateFields = i => `<fieldset class="mate" data-i="${i}" hidden><legend class="sr">Member ${i + 2}</legend>
-  <label class="wide"><span>Name</span><input name="m${i}-name" autocomplete="off" data-need></label>
-  <label class="wide"><span>College</span><input name="m${i}-college" data-need></label>
-  <label><span>Email</span><input name="m${i}-email" type="email" data-need></label>
-  <label><span>Phone</span><input name="m${i}-phone" type="tel" data-need></label></fieldset>`;
+const mateFields = i => { const ac = k => i ? 'off' : k; return `<fieldset class="mate" data-i="${i}" hidden><legend class="sr">Member ${i + 1}</legend>
+  <label class="wide"><span>Full name</span><input name="m${i}-name" autocomplete="${ac('name')}" data-need></label>
+  <label class="wide"><span>College</span><input name="m${i}-college" autocomplete="${ac('organization')}" data-need></label>
+  <label><span>Department</span><input name="m${i}-dept" data-need></label>
+  <label><span>Year of study</span><input name="m${i}-year" inputmode="numeric" data-need></label>
+  <label><span>Email</span><input name="m${i}-email" type="email" autocomplete="${ac('email')}" data-need></label>
+  <label><span>Phone</span><input name="m${i}-phone" type="tel" autocomplete="${ac('tel')}" data-need></label></fieldset>`; };
 const filled = p => [...$$('[data-need]', p)].every(x => x.value.trim() && x.checkValidity());
 const paintTeam = dir => {
-  const k = team.n - 1, panels = $$('.mate', mates);
+  const k = team.n, panels = $$('.mate', mates);
   panels.forEach((p, i) => { p.hidden = i !== team.at; $$('[data-need]', p).forEach(x => x.disabled = i >= k); });
-  $('.mate-nav p', mates).innerHTML = `Member <b>${team.at + 2}</b> of ${team.n}`;
+  $('.mate-nav p', mates).innerHTML = `Member <b>${team.at + 1}</b> of ${team.n}${team.at ? '' : ', you'}`;
   $$('.size button', mates).forEach(b => b.setAttribute('aria-checked', +b.dataset.n === team.n));
   $('.dots', mates).innerHTML = panels.slice(0, k).map((p, i) => `<i class="${filled(p) ? 'done' : ''}${i === team.at ? ' now' : ''}"></i>`).join('');
   const [prev, next] = $$('.mate-nav .round', mates); prev.disabled = team.at === 0; next.disabled = team.at >= k - 1; mates.classList.toggle('one', k < 2);
@@ -162,15 +164,14 @@ const paintTeam = dir => {
 };
 const setTeam = x => {
   const [lo, hi] = x.size || [1, 1]; team = { n: lo, at: 0, hi };
-  if (hi < 2) { mates.innerHTML = ''; return; }
-  mates.innerHTML = `<h3>Team members</h3>` + (lo < hi ? `<div class="size"><span>Team size, including you</span><div role="radiogroup" aria-label="Team size">${Array.from({ length: hi - lo + 1 }, (_, i) => `<button type="button" role="radio" data-n="${lo + i}">${lo + i}</button>`).join('')}</div></div>` : '')
+  mates.innerHTML = (hi > 1 ? `<h3>Team members</h3>` : '') + (lo < hi ? `<div class="size"><span>Team size, including you</span><div role="radiogroup" aria-label="Team size">${Array.from({ length: hi - lo + 1 }, (_, i) => `<button type="button" role="radio" data-n="${lo + i}">${lo + i}</button>`).join('')}</div></div>` : '')
     + `<div class="mate-nav"><button type="button" class="round" aria-label="Previous member">${arrow(-1)}</button><p></p><button type="button" class="round next" aria-label="Next member">${arrow(1)}</button></div>`
-    + Array.from({ length: hi - 1 }, (_, i) => mateFields(i)).join('') + '<div class="dots" aria-hidden="true"></div>';
+    + Array.from({ length: hi }, (_, i) => mateFields(i)).join('') + '<div class="dots" aria-hidden="true"></div>';
   paintTeam();
 };
 mates.addEventListener('click', e => {
   const s = e.target.closest('.size button'), r = e.target.closest('.mate-nav .round');
-  if (s) { team.n = +s.dataset.n; team.at = Math.min(team.at, team.n - 2); paintTeam(); }
+  if (s) { team.n = +s.dataset.n; team.at = Math.min(team.at, team.n - 1); paintTeam(); }
   if (r && !r.disabled) { const d = r.classList.contains('next') ? 1 : -1; team.at += d; paintTeam(d); }
 });
 mates.addEventListener('input', () => paintTeam());
@@ -184,8 +185,8 @@ document.addEventListener('click', e => {
   regForm.reset(); setTeam(x); $('#reg-status').textContent = x.fee ? `Fee ${fee}. Payment details will be added once confirmed.` : 'Fee and payment details will be added once confirmed.'; reg.showModal(); reg.scrollTop = 0;
 });
 regForm.onsubmit = e => {
-  e.preventDefault(); const gap = $$('.mate', mates).slice(0, team.n - 1).findIndex(p => !filled(p));
-  if (gap >= 0) { const d = Math.sign(gap - team.at); team.at = gap; paintTeam(d); $('#reg-status').textContent = `Fill in member ${gap + 2}'s details first.`; $('[data-need]', $$('.mate', mates)[gap]).focus(); return; }
+  e.preventDefault(); const gap = $$('.mate', mates).slice(0, team.n).findIndex(p => !filled(p));
+  if (gap >= 0) { const d = Math.sign(gap - team.at); team.at = gap; paintTeam(d); $('#reg-status').textContent = team.n > 1 ? (gap ? `Fill in member ${gap + 1}'s details first.` : 'Fill in your details first.') : 'Fill in every field first.'; $('[data-need]', $$('.mate', mates)[gap]).focus(); return; }
   $('#reg-status').textContent = 'This is a design preview. Nothing was sent.';
 };
 reg.addEventListener('click', e => { if (e.target === reg || e.target.closest('[data-close]')) reg.close(); });
