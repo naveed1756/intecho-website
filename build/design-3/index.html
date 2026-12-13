@@ -116,6 +116,7 @@
       <button type="button" class="round" data-close aria-label="Close"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4.5 4.5l11 11M15.5 4.5l-11 11"/></svg></button></header>
     <div class="info-grid">
       <div>
+        <ol class="steps" id="reg-steps" hidden></ol>
         <dl class="spec" id="reg-spec"></dl>
         <p class="aside" id="reg-aside"></p>
       </div>
@@ -123,7 +124,7 @@
         <div class="wide mates" id="reg-mates"></div>
       </div>
     </div>
-    <footer><button class="btn" type="submit">Register</button><p id="reg-status" role="status">Fee and payment details will be added once confirmed.</p></footer>
+    <footer><button class="btn" type="submit" id="reg-go">Register</button><button type="button" class="link" id="reg-back" hidden>Back</button><p id="reg-status" role="status">Fee and payment details will be added once confirmed.</p></footer>
   </form>
 </dialog>
 <script type="module" src="/src/main.js"></script>

@@ -32,3 +32,4 @@
 - 2026-12-12: Hosting: GitHub Pages deploy via Actions (`.github/workflows/deploy.yml`); `vite.config.js` sets base `/intecho-website/` for Pages builds. Live URL: https://naveed1756.github.io/intecho-website/
 - 2026-12-13: event fees and team sizes (placeholders in ENTRY, data.js) on the event facts, More info and registration; team size picker and arrow-switched team-mate panels.
 - 2026-12-13: registration asks every member the same six fields (you are Member 1 in the switcher); no blue tap highlight on phones.
+- 2026-12-13: pass registration card: one event at a time with numbered steps, Next only when the event is complete.

@@ -117,7 +117,7 @@ $$('.chip').forEach(b => { b.onclick = () => toggle(b.dataset.chip); });
 const setCap = n => { cap = n; if (picks.length > cap) picks = picks.slice(0, cap); paint(); };
 $$('.ticket').forEach(b => { b.onclick = () => setCap(+b.dataset.n); });
 $('#tickets').addEventListener('keydown', e => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); setCap(2 + (cap - 2 + d + 3) % 3); $('.ticket[aria-checked=true]').focus(); });
-$('#reserve').onclick = () => { note = picks.length < cap ? `Choose ${cap - picks.length} more first.` : 'This is a design preview. Nothing was booked.'; act('passes'); paint(); };
+$('#reserve').onclick = () => { if (picks.length < cap) { note = `Choose ${cap - picks.length} more first.`; act('passes'); paint(); return; } openPass(PASSES.find(p => p.n === cap), [...picks]); };
 
 /* ---------- walking through the events of a stop ---------- */
 const TINT = { code: '#d9e2e6', tender: '#ebe6da', prompt: '#e2e4dc', volt: '#dce4de', law: '#e1e3e8', imposter: '#ebe1dc', bluff: '#e6e2da', uno: '#ebe1dc', guess: '#dfe5e2', aptitude: '#e0e5da' }, info = $('#info'); let sy = scrollY;
@@ -177,16 +177,42 @@ mates.addEventListener('click', e => {
 mates.addEventListener('input', () => paintTeam());
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-reg]'); if (!b) return; const x = byId(b.dataset.reg);
-  if (info.open) info.close();
+  if (info.open) info.close(); run = null; $('#reg-steps').hidden = $('#reg-back').hidden = true; $('#reg-go').textContent = 'Register';
   $('#reg-kind').textContent = x.kind === 'Workshop' ? 'Workshop registration' : `${x.kind} event registration`; $('#reg-name').textContent = x.name;
   const fee = x.fee ? `₹${x.fee}${x.size[1] > 1 ? ' per team' : ''}` : 'To be announced';
   $('#reg-spec').innerHTML = spec(['Fee', fee], ['Team', x.team], ['Duration', x.time], ['Date', 'To be announced']);
   $('#reg-aside').innerHTML = x.kind === 'Workshop' ? 'Workshop seats are limited and given in order of registration.' : 'This registers you for this event only. A pass covers two to four events for less per event. <a href="#passes" class="link" data-close>See passes</a>';
   regForm.reset(); setTeam(x); $('#reg-status').textContent = x.fee ? `Fee ${fee}. Payment details will be added once confirmed.` : 'Fee and payment details will be added once confirmed.'; reg.showModal(); reg.scrollTop = 0;
 });
+/* a pass: one card, one event at a time; each event keeps its own details, and Next opens only when this one is complete */
+let run = null;
+const snap = () => ({ n: team.n, v: Object.fromEntries($$('input', mates).map(i => [i.name, i.value])) });
+const restore = s => { if (!s) return; team.n = s.n; $$('input', mates).forEach(i => { if (i.name in s.v) i.value = s.v[i.name]; }); paintTeam(); };
+const passStep = (i, dir) => {
+  if (dir) run.data[run.ids[run.at]] = snap();
+  run.at = i; const x = byId(run.ids[i]), last = i === run.ids.length - 1;
+  $('#reg-kind').textContent = `${run.pass.name} pass, event ${i + 1} of ${run.ids.length}`; $('#reg-name').textContent = x.name;
+  $('#reg-steps').innerHTML = run.ids.map((id, k) => `<li class="${run.done.has(id) ? 'done' : ''}${k === i ? ' now' : ''}"><b>${k + 1}</b><span>${byId(id).name}</span></li>`).join('');
+  $('#reg-spec').innerHTML = spec(['Fee', 'Included in pass'], ['Team', x.team], ['Duration', x.time], ['Date', 'To be announced']);
+  $('#reg-aside').textContent = `${run.pass.name} pass: ₹${run.pass.price} for ${run.ids.length} events. Each event takes its own details, since one may be solo and another a team.`;
+  setTeam(x); restore(run.data[x.id]);
+  $('#reg-go').textContent = last ? `Reserve ${run.pass.name}` : `Next: ${byId(run.ids[i + 1]).name}`; $('#reg-back').hidden = i === 0;
+  $('#reg-status').textContent = last ? `Last event. Payment details will be added once confirmed.` : `Fill in this event to go on to the next.`;
+  if (dir && !calm) { gsap.fromTo([$('#reg-name'), $('.info-grid', reg)], { opacity: 0, x: 24 * dir }, { opacity: 1, x: 0, duration: .5, ease: 'expo.out', stagger: .04, clearProps: 'all' }); reg.scrollTop = 0; }
+};
+const openPass = (pass, ids) => {
+  if (info.open) info.close(); regForm.reset(); run = { pass, ids, at: 0, data: {}, done: new Set() };
+  $('#reg-steps').hidden = false; passStep(0); reg.showModal(); reg.scrollTop = 0;
+};
+$('#reg-back').onclick = () => passStep(run.at - 1, -1);
 regForm.onsubmit = e => {
   e.preventDefault(); const gap = $$('.mate', mates).slice(0, team.n).findIndex(p => !filled(p));
   if (gap >= 0) { const d = Math.sign(gap - team.at); team.at = gap; paintTeam(d); $('#reg-status').textContent = team.n > 1 ? (gap ? `Fill in member ${gap + 1}'s details first.` : 'Fill in your details first.') : 'Fill in every field first.'; $('[data-need]', $$('.mate', mates)[gap]).focus(); return; }
+  if (run) {
+    run.done.add(run.ids[run.at]);
+    if (run.at < run.ids.length - 1) return passStep(run.at + 1, 1);
+    run.data[run.ids[run.at]] = snap(); passStep(run.at); $('#reg-status').textContent = 'All events filled in. This is a design preview. Nothing was booked.'; return;
+  }
   $('#reg-status').textContent = 'This is a design preview. Nothing was sent.';
 };
 reg.addEventListener('click', e => { if (e.target === reg || e.target.closest('[data-close]')) reg.close(); });

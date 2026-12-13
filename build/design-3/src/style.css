@@ -142,6 +142,22 @@ p { text-wrap: pretty; max-width: 44ch; }
 .dots i { width: 8px; height: 8px; border: 1px solid var(--ink); }
 .dots i.done { background: var(--ink); }
 .mates.one .mate-nav, .mates.one .dots { display: none; }
+/* pass registration: the events of the pass as numbered steps */
+.steps { list-style: none; padding: 0; margin: 0 0 22px; display: grid; gap: 0; }
+.steps li { display: grid; grid-template-columns: 26px 1fr; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); color: var(--fg-2); }
+.steps li:last-child { border-bottom: 1px solid var(--line); }
+.steps b { display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--line); font-weight: 500; font-size: .8125rem; font-variant-numeric: tabular-nums; color: var(--ink); }
+.steps .done b { background: var(--ink); border-color: var(--ink); color: #fff; }
+.steps .now { color: var(--ink); font-weight: 500; }
+.steps .now b { border-color: var(--tomato); box-shadow: inset 0 0 0 1px var(--tomato); }
+.steps .done.now b { background: var(--ink); }
+#reg-back[hidden], .steps[hidden] { display: none; }
+@media (max-width: 900px) {
+  .steps { grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin: 18px 0 14px; }
+  .steps li { grid-template-columns: 1fr; justify-items: center; gap: 6px; padding: 0; border: 0; font-size: .75rem; text-align: center; }
+  .steps li:last-child { border: 0; }
+  .steps span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+}
 .dots i.now { outline: 1px solid var(--tomato); outline-offset: 2px; }
 @media (max-width: 900px) { .mate { grid-template-columns: 1fr; } .size { flex-wrap: wrap; } }
 
