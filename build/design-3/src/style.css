@@ -448,3 +448,9 @@ html.opening .progress { opacity: 0; }
 /* the label panel is nearly plain and sits a little below the coloured frame, which reads as a raised ridge */
 .stand .face figcaption { background: #f4f2ec; box-shadow: inset 2px 2px 0 rgb(27 43 38 / .12), inset -1px -1px 0 rgb(255 255 255 / .7); }
 .stand .face { box-shadow: inset 2px 2px 0 rgb(255 255 255 / .28), inset -2px -2px 0 rgb(27 43 38 / .16); }
+
+/* IEA logo: dark mark on light scenes, light mark on the dark scene */
+.brand .lt, body.dark .brand .dk { display: none; } body.dark .brand .lt { display: block; }
+/* text that is pressed or looked at, not copied: no selection */
+button, .btn, .link, .round, .nav, .brand, .intro, h1, h2, h3, h4, dt, label > span, .switch, .ticket, .chip, .chips, .crew, .who, .stand, .progress, .steps, .size, .mate-nav, .dots, figcaption { -webkit-user-select: none; user-select: none; }
+.nav:has(nav.open) .brand .dk { display: none; } .nav:has(nav.open) .brand .lt { display: block; }

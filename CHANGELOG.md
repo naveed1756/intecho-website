@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 2026-12-13
+- New IEA logo in the navbar, footer and favicon, with a light version for the dark closing scene and the open mobile menu.
+- Turned off text selection on buttons, headings, the navbar and other controls.
+
 ## 2026-12-10
 - Crawled intecho.in and wrote CONTENT.md (passes, events, workshops, bearers, sponsors, contacts).
 - Proposed 3 themes (Calibration Lab, Phosphor Signal, Control Room). naveed rejected them and set their own direction: light, premium, isometric rounded-cube 3D characters (see DESIGN.md).
