@@ -18,7 +18,7 @@ export const EVENTS = [
     blurb: 'Inspect circuits, then bet your credits on what they do.',
     about: 'A circuit challenge with stakes. Teams inspect circuits for faults and behaviour, then bet credits on their own answers.',
     rounds: [['Circuit Inspection', 'Analyse circuits on paper or on screen and answer questions about them.'], ['Circuit Betting', 'Bet credits on each answer, up to half of your balance at a time. The richest team wins.']] },
-  { id: 'law', name: 'Law Breakers', kind: 'Technical', theme: 'Applied physics', team: TBA, time: TBA,
+  { id: 'law', name: 'LawLeague', kind: 'Technical', theme: 'Applied physics', team: TBA, time: TBA,
     blurb: 'Predict what happens next in a paused physics experiment.',
     about: 'An applied physics event. After a short written round, teams watch experiments paused at the key moment and predict the outcome, name the law and explain it.',
     rounds: [['Physics Quiz', 'Twenty multiple choice questions in ten minutes, with no negative marking. The top six teams go through.'], ['Predict the Outcome', 'Ten paused experiments, twenty points each: ten for the prediction, five for naming the law and five for the explanation.']] },
@@ -26,11 +26,11 @@ export const EVENTS = [
     blurb: 'Everyone knows the word except one team. Find them.',
     about: 'A social deduction game with technical words. Every team gets the secret word except the imposter, who only knows its category. Give clues, then vote.',
     rounds: [['Clue and vote', 'Ten teams. Each stage, every team gives a clue and then everyone votes. One team is eliminated per stage until the imposter is caught or wins.']] },
-  { id: 'bluff', name: 'Bluff', kind: 'Non-technical', theme: 'Deception and guessing', team: TBA, time: TBA,
+  { id: 'bluff', name: 'LieAbility', kind: 'Non-technical', theme: 'Deception and guessing', team: TBA, time: TBA,
     blurb: 'Tell the truth from the bluff, then bluff better than everyone else.',
     about: 'A game of deception and guessing. First decide which statements are true, then write fake answers good enough to fool the other teams.',
     rounds: [['Truth or Bluff', 'Decide whether each statement is true or a bluff.'], ['Bluff Battle', 'Write convincing fake answers. Score when other teams pick yours.']] },
-  { id: 'uno', name: 'UNO', kind: 'Non-technical', theme: 'Card tournament', team: 'Solo', time: TBA,
+  { id: 'uno', name: 'Card Clash-UNO', kind: 'Non-technical', theme: 'Card tournament', team: 'Solo', time: TBA,
     blurb: 'A card tournament: group matches, then a championship table.',
     about: 'A card tournament. Group matches decide who reaches the final table.',
     rounds: [['Group matches', 'Play in groups. The winners go through.'], ['Championship', 'One final table decides the champion.']] },
@@ -38,7 +38,7 @@ export const EVENTS = [
     blurb: 'Describe the technical word without saying the obvious ones.',
     about: 'A technical word guessing game. One player describes, the other guesses, and the easy words are off limits.',
     rounds: [['Forbidden Words', 'Ninety seconds to get your partner to guess as many words as you can without the forbidden ones. Plus ten, minus five. The top six teams go through.'], ['Multi-Challenge', 'Silent, Sketch, One-Word and Reverse Hint, sixty seconds each, twenty points a word.']] },
-  { id: 'aptitude', name: 'Aptitude Rush', kind: 'Non-technical', theme: 'Speed and logic', team: TBA, time: TBA,
+  { id: 'aptitude', name: 'Aptrush', kind: 'Non-technical', theme: 'Speed and logic', team: TBA, time: TBA,
     blurb: 'Rapid aptitude, then maths that falls like rain.',
     about: 'A test of speed and logic. Quick aptitude questions first, then a maths round where the sums keep falling until you solve them.',
     rounds: [['Rapid Aptitude', 'Short aptitude and logic questions against the clock.'], ['Math Rush', 'Solve falling sums before they reach the bottom, like Math Raindrops.']] },
@@ -56,18 +56,32 @@ export const PASSES = [
   { id: 'diamond', name: 'Diamond', price: 649, n: 4 },
 ];
 export const WORKSHOPS = [
-  { id: 'plc', name: 'PLC and EtherCAT', kind: 'Workshop', team: 'Solo', time: 'To be announced' },
-  { id: 'i40', name: 'Industry 4.0', kind: 'Workshop', team: 'Solo', time: '3 hours' },
+  { id: 'sim', name: 'Simulation software', kind: 'Workshop', team: 'Solo', time: 'To be announced' },
+  { id: 'auto', name: 'Hands-on automation', kind: 'Workshop', team: 'Solo', time: 'To be announced' },
 ];
 /* IEA office bearers 2026-27 (from IEA.pdf); photos go in public/team/ as square images */
 export const TEAM = [
   ['Chairperson', 'Hemakanth M'], ['Vice chairperson', 'Raakesh K R'], ['General secretary', 'Vaishnavi M', 'long'], ['Joint secretary', 'Gayathri V M', 'long'], ['Program secretary', 'Gurunathan R'],
-  ['Joint treasurer', 'Kathirvel R'], ['Event coordinator', 'Barath T'], ['Head of public relations', 'Manoj Prabakar P'], ['Head of report team', 'Niranjana B', 'long'],
+  ['Treasurer', 'Kathirvel R'], ['Event coordinator', 'Bharath T'], ['Head of public relations', 'Manoj Prabakar P'], ['Head of report team', 'Niranjana B', 'long'],
 ].map(([role, name, look = 'short']) => ({ role, name, photo: '', look })); // look: 'short' (male figure) or 'long' (female figure: long hair with a plait, slimmer build)
 /* the two event stops, in the order the arrows walk through them */
 export const EVENT_STOPS = {
   technical: ['code', 'tender', 'prompt', 'volt', 'law'],
   nontechnical: ['imposter', 'bluff', 'uno', 'guess', 'aptitude'],
 };
-/* placeholders until the 2027 sponsors are confirmed; tier 1 = title, 2 = associate, 3 = partner. Put real logos in public/sponsors/ and set logo */
-export const SPONSORS = [1, 2, 2, 2, 2, 3, 3, 3].map((tier, i) => ({ name: `Sponsor ${i + 1}`, tier, logo: '' }));
+/* INTECHO'26 sponsors, shown until the 2027 ones are confirmed; tier 1 = title, 2 = associate, 3 = supporting. Logos are in public/sponsors/ */
+export const SPONSORS = [
+  ['IndusAuto Technologies', 1, 'indusauto'], ['Gantner Instruments', 2, 'gantner'], ['Burster', 2, 'burster'], ['PMA', 2, 'pma'], ['Placka', 2, 'placka'],
+  ['Alumni, 55th and 56th batch', 3, 'alumnus'], ['Indian Bank', 3, 'indian-bank'], ['Rajams', 3, 'rajams'],
+].map(([name, tier, file]) => ({ name, tier, logo: `${import.meta.env.BASE_URL}sponsors/${file}.webp` }));
+/* people to call, shown in the contact section */
+export const CONTACTS = [
+  ['Chairperson', 'Hemakanth M', '93614 42483'], ['Treasurer', 'Kathirvel R', '95005 34645'], ['General secretary', 'Vaishnavi M', '80153 14027'],
+  ['Event coordinator', 'Bharath T', '97156 78124'], ['Program secretary', 'Gurunathan R', '76393 14243'],
+];
+/* photo wall, from left to right. Put images in public/photos/ and set src to the file name; an empty src shows a drawn stand-in.
+   The twelve places and their shapes are SLOTS in photos.js */
+export const PHOTOS = [
+  ['', 'School events'], ['', 'Workshop session'], ['', 'Alumni meet'], ['', 'Technical events'], ['', 'Alumni meet'], ['', 'College events'],
+  ['', 'Inauguration'], ['', 'Alumni meet'], ['', 'Prize distribution'], ['', 'Workshop session'], ['', 'Non-technical events'], ['', 'The team'],
+].map(([src, caption]) => ({ src: src && `${import.meta.env.BASE_URL}photos/${src}`, caption }));

@@ -25,19 +25,21 @@ Special offer for MIT students: 50% off on all events and workshops. Exclusive f
 Form URL pattern: https://docs.google.com/forms/d/e/<id>/viewform
 
 ## Events 2027 (from misc/dets/INTECHO 2027 Events Summary.pdf, still subject to change)
-Technical: CodeSpector (coding and debugging), TechTender (engineering auction), Prompt Clash (AI prompt engineering), Volt Stakes (circuit challenge), Law Breakers (applied physics).
-Non-technical: Tech Imposter (social deduction), Bluff (deception and guessing), UNO (card tournament), TechHint (word guessing), Aptitude Rush (speed and logic).
+Technical: CodeSpector (coding and debugging), TechTender (engineering auction), Prompt Clash (AI prompt engineering), Volt Stakes (circuit challenge), LawLeague (applied physics).
+Non-technical: Tech Imposter (social deduction), LieAbility (deception and guessing), Card Clash-UNO (card tournament), TechHint (word guessing), Aptrush (speed and logic).
 Rounds and rules for each are in `EVENTS` in build/design-3/src/data.js. Fees and team sizes are PLACEHOLDERS in `ENTRY` in the same file (₹100 each, UNO ₹50; sizes guessed). Durations and timings are not given yet.
 Dropped from 2026: Code Craze (now CodeSpector), Quiz Arena, Tech Guess (now TechHint), Paper Presentation, Treasure Hunt, Chess, Twin Tactics, Quizzard.
 
 ## Workshops
+2027 (from the brochure): Simulation software, Hands-on workshop on automation. Details not given yet. The table below is 2026.
+
 | Workshop | Description | Form id |
 |---|---|---|
 | PMA Workshop | Hands-on workshop on Berghof PLC programming and EtherCAT communication. Learn how PLCs establish real-time device networks and witness a live rotary furnace automation demo in CODESYS. | 1FAIpQLSerjUJLcNpGaIiolj0lB3V8kRmYhYyx-tmWR7sNcfp7Xj8SGA |
 | Siemens Workshop | 3-hour hands-on workshop introducing Industry 4.0 concepts using Siemens PLC and MTAB Mechatronics stations. Real-time automation across a complete smart manufacturing process. | 1FAIpQLSeRFgzYUXG_F2hztiRHPivb8wk-BbbRvBHO9YdjPgQn8FUKAw |
 
 ## IEA office bearers 2026-27 (from misc/dets/IEA.pdf; staff not shown on the site)
-Hemakanth M (Chairperson), Raakesh K R (Vice Chairperson), Vaishnavi M (General Secretary), Gayathri V M (Joint Secretary), Gurunathan R (Program Secretary), Kathirvel R (Joint Treasurer), Barath T (Event Coordinator), Manoj Prabakar P (Head of Public Relations), Niranjana B (Head of Report Team).
+Hemakanth M (Chairperson), Raakesh K R (Vice Chairperson), Vaishnavi M (General Secretary), Gayathri V M (Joint Secretary), Gurunathan R (Program Secretary), Kathirvel R (Treasurer), Bharath T (Event Coordinator), Manoj Prabakar P (Head of Public Relations), Niranjana B (Head of Report Team).
 IEA logo: misc/brand/iea-logo-original.png (site copy in public/iea-logo.webp).
 
 ## Sponsors (2026)
@@ -51,7 +53,14 @@ Madras Institute of Technology — a legacy of excellence. Founded in 1949, MIT 
 
 ## Contact
 - Instagram: https://www.instagram.com/iea_mit/ ; Twitter/X: @IEA_MIT
-- Email: iea.26.mit@gmail.com
-- Student coordinators: Vishwa R 6381655601 · Sanjay kumar 8248985695 · Kalaiselvan L 6369564232 · Karthikeyan M 6374001217 · Pavithra G 6379062742
+- Email: iea.mit.eie@gmail.com (2027 brochure; iea.26.mit@gmail.com was the 2026 one)
+- 2027 contacts: `CONTACTS` in build/design-3/src/data.js
+- Student coordinators (2026): Vishwa R 6381655601 · Sanjay kumar 8248985695 · Kalaiselvan L 6369564232 · Karthikeyan M 6374001217 · Pavithra G 6379062742
 - Map: Google Maps embed, "Madras Institute of Technology, Chennai"
 - Footer credit: Built by Kathirvel
+
+## School events
+A P J Abdul Kalam School Events: school students take part in fun events, exhibitions and competitions, with lunch provided, prizes for winners and runners-up, and career guidance.
+
+## Kept off the site
+Sponsorship packages and bank details from the 2027 brochure.

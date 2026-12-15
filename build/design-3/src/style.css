@@ -454,3 +454,63 @@ html.opening .progress { opacity: 0; }
 /* text that is pressed or looked at, not copied: no selection */
 button, .btn, .link, .round, .nav, .brand, .intro, h1, h2, h3, h4, dt, label > span, .switch, .ticket, .chip, .chips, .crew, .who, .stand, .progress, .steps, .size, .mate-nav, .dots, figcaption { -webkit-user-select: none; user-select: none; }
 .nav:has(nav.open) .brand .dk { display: none; } .nav:has(nav.open) .brand .lt { display: block; }
+
+/* school events: a small note under the about text */
+.school { margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--line); }
+.school p { margin-top: 6px; font-size: 1rem; line-height: 1.5; } .school b { font-weight: 500; }
+
+/* sponsors: real logos carry the plaque, the name is a small line under them */
+.stand .face figcaption { width: 100%; } .stand .face figcaption img { image-rendering: auto; width: auto; height: clamp(34px, 6.4vh, 58px); max-width: 100%; margin: 0 0 4px; }
+.stand .t1 .face figcaption img { width: auto; height: clamp(60px, 11.5vh, 104px); max-width: 100%; margin: 0 0 4px; }
+.stand .face b, .stand .t1 .face b { font-size: .875rem; letter-spacing: 0; line-height: 1.25; }
+.t2 .face em, .t3 .face em { display: none; }
+
+/* photo wall: pinned, and the strip moves sideways with the scroll */
+#photos { display: block; padding: 0; background: #e7ebe9; }
+.hold { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: flex; flex-direction: column; }
+#photos h2 { font-size: clamp(2.25rem, min(3.7vw, 7vh), 3.75rem); padding: clamp(84px, 12vh, 112px) var(--pad) clamp(20px, 4vh, 38px); }
+.wall { position: relative; flex: 1; overflow: hidden; margin-top: -30px; padding-top: 30px; }
+.strip { position: relative; margin: 0 var(--pad); will-change: transform; }
+.strip canvas { position: absolute; left: 0; width: 100%; }
+.strip button { position: absolute; overflow: hidden; }
+.strip button:focus-visible { outline: 3px solid var(--tomato); outline-offset: -3px; }
+/* caption: a notch cut out of the photo's lower left corner */
+.strip span { position: absolute; left: 0; bottom: 0; display: flex; align-items: center; gap: 8px; max-width: 100%; padding: 7px 12px 2px 0; background: #e7ebe9; font-size: .8125rem; font-weight: 500; line-height: 1.3; white-space: nowrap; translate: 0 102%; transition: translate .6s .55s var(--out); }
+.strip span::before { content: ''; flex: none; width: 7px; height: 7px; background: var(--tomato); transition: transform .35s var(--out); }
+.strip .on span { translate: 0 0; transition-delay: calc(var(--wait, 0ms) + .6s); }
+@media (hover: hover) { .strip button:hover span::before { transform: scale(1.5) rotate(90deg); } }
+
+.photo { position: fixed; inset: 0; margin: 0; width: 100%; height: 100%; max-width: none; max-height: none; border: 0; padding: 24px var(--pad); background: #17231f; color: #f1f4f2; --line: rgb(255 255 255 / .25); --fg: #f1f4f2; }
+.photo[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 18px; }
+.photo::backdrop { background: #17231f; }
+.photo header, .photo footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; } .photo footer div { display: flex; gap: 12px; }
+.photo canvas { display: block; width: 100%; height: 100%; min-height: 0; } #photo-cap { font-size: 1.125rem; font-weight: 500; }
+
+/* contact: five people to call */
+#contact { grid-template-columns: 1fr 1.75fr; gap: 60px clamp(40px, 6vw, 110px); }
+#contact h2 { font-size: clamp(2.25rem, 3.7vw, 3.75rem); }
+.lead { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; } .lead p { margin-top: 20px; color: var(--ink-2); max-width: 32ch; }
+.ways a { display: flex; align-items: center; gap: 12px; width: fit-content; padding: 9px 0; text-decoration: none; }
+.ways span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; } .ways a:hover span { text-decoration-color: var(--tomato); text-decoration-thickness: 2px; }
+.ways svg, .num svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
+.folk li { border-top: 1px solid var(--line); } .folk li:last-child { border-bottom: 1px solid var(--line); }
+.folk a { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 24px; padding: 19px 0 20px; text-decoration: none; }
+.folk a::before { content: ''; position: absolute; left: 0; top: 50%; width: 9px; height: 9px; margin-top: -5px; background: var(--tomato); transform: scale(0); transition: transform .35s var(--out); }
+.person { transition: translate .45s var(--out); } .person small { display: block; font-size: .9375rem; line-height: 1.5; color: var(--ink-2); }
+.person b { display: block; font-weight: 420; font-size: clamp(1.5rem, 2.1vw, 2rem); letter-spacing: -.025em; line-height: 1.2; }
+.num { display: flex; align-items: center; gap: 14px; font-weight: 500; white-space: nowrap; } .num svg { transition: color .25s; }
+@media (hover: hover) { .folk a:hover::before { transform: none; } .folk a:hover .person { translate: 26px 0; } .folk a:hover svg { color: var(--tomato); } }
+
+/* over a plain light section the mark is always the dark one */
+body.dark .nav.on-light:not(:has(nav.open)) .brand .dk { display: block; } body.dark .nav.on-light:not(:has(nav.open)) .brand .lt { display: none; }
+
+@media (max-width: 900px) {
+  .school { margin-top: 12px; padding-top: 10px; } .school h3 { display: none; } .school p { margin-top: 0; font-size: .875rem; max-width: none; }
+  .stand .face figcaption img { height: 30px; } .stand .t1 .face figcaption img { height: 62px; }
+  .stand .face figcaption, .stand .t1 .face figcaption { flex-direction: column; justify-content: center; text-align: center; min-height: 74px; }
+  .stand .t2 .face b, .stand .t3 .face b { font-size: .6875rem; white-space: normal; }
+  .hold { justify-content: center; } .wall { flex: none; padding-bottom: 8px; } #photos h2 { padding: 62px 20px 18px; } .strip { margin: 0 20px; } .strip span { font-size: .75rem; padding: 6px 10px 1px 0; gap: 6px; } .strip span::before { width: 6px; height: 6px; }
+  .photo { padding: 16px 20px; }
+  #contact { display: grid; grid-template-columns: 1fr; padding: 88px 20px 72px; gap: 34px; } .lead { display: contents; } .folk { order: 2; } .ways { order: 3; } .lead p { margin-top: 12px; }
+  .folk a { padding: 15px 0 16px; column-gap: 12px; } .num { font-size: .9375rem; gap: 10px; } .person b { font-size: 1.375rem; } .person small { font-size: .875rem; }
+}

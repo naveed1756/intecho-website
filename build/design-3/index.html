@@ -24,7 +24,7 @@
 <header class="nav">
   <a class="brand" href="#hero" aria-label="INTECHO, back to top">
     <img class="dk" src="/iea-logo.webp" width="50" height="30" alt=""><img class="lt" src="/iea-logo-light.webp" width="50" height="30" alt=""><span>INTECHO</span></a>
-  <nav id="menu" aria-label="Main"><a href="#events">Events</a><a href="#workshop">Workshops</a><a href="#passes">Passes</a><a href="#team">Team</a><a href="#finale">Contact</a></nav>
+  <nav id="menu" aria-label="Main"><a href="#events">Events</a><a href="#workshop">Workshops</a><a href="#passes">Passes</a><a href="#team">Team</a><a href="#contact">Contact</a></nav>
   <button class="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
 </header>
 
@@ -38,17 +38,18 @@
 
   <section class="stop" id="about" data-stop="about"><div class="pin"><div class="copy">
     <h2>A symposium run by people who measure things.</h2>
-    <p>Instrumentation engineers work on how machines sense, decide and act. Once a year the Instrumentation Engineers Association (IEA) of our department at Madras Institute of Technology opens its doors to students from across the country, for ten events and two industry workshops.</p>
+    <p>Instrumentation engineers work on how machines sense, decide and act. Once a year the Instrumentation Engineers Association (IEA) of our department at Madras Institute of Technology opens its doors to students from across the country, for ten events and two workshops.</p>
+    <div class="school"><h3>For school students</h3><p><b>A P J Abdul Kalam School Events.</b> Fun events, exhibitions and competitions, with lunch, prizes and career guidance.</p></div>
   </div></div></section>
 
   <section class="stop event" id="events" data-stop="technical"></section>
   <section class="stop event" id="non-technical" data-stop="nontechnical"></section>
 
   <section class="stop" id="workshop" data-stop="workshop"><div class="pin"><div class="copy">
-    <h2>Two workshops, taught on working hardware.</h2>
+    <h2>Two workshops, one on screen and one hands-on.</h2>
     <dl class="shops">
-      <div><dt>PLC and EtherCAT <button class="link" data-reg="plc">Register</button></dt><dd>With PMA. Program a Berghof controller and watch it run a rotary furnace.</dd></div>
-      <div><dt>Industry 4.0 <button class="link" data-reg="i40">Register</button></dt><dd>With Siemens. Three hours on MTAB mechatronics stations, from first sensor to finished part.</dd></div>
+      <div><dt>Simulation software <button class="link" data-reg="sim">Register</button></dt><dd>Work with engineering simulation software. Details will be announced soon.</dd></div>
+      <div><dt>Hands-on automation <button class="link" data-reg="auto">Register</button></dt><dd>A practical workshop on automation. Details will be announced soon.</dd></div>
     </dl>
     <label class="slider" for="yaw"><span>Rotate the arm</span><input id="yaw" type="range" min="-100" max="100" value="0"></label>
     <div class="row"><button class="btn" data-act="workshop">Pick up a part</button></div>
@@ -68,17 +69,28 @@
     <p class="note">Office bearers of the Instrumentation Engineers Association, 2026–27. Photos will follow.</p>
   </div></div></section>
 
+  <section class="solid" id="photos"><div class="hold">
+    <h2>Last year, still echoing.</h2>
+    <div class="wall"><div class="strip" id="strip"><canvas aria-hidden="true"></canvas></div></div>
+  </div></section>
+
   <section class="solid" id="sponsors"><div class="spin">
-    <div class="head"><h2>Our sponsors</h2><p>Sponsors for 2027 will be announced soon. The names and logos here are placeholders.</p></div>
+    <div class="head"><h2>INTECHO'26 sponsors</h2><p>Last year's sponsors. The 2027 ones will be announced soon.</p></div>
     <div class="stand" id="stand" role="list"></div>
   </div></section>
+
+  <section class="solid" id="contact">
+    <div class="lead"><div><h2>Questions? Call one of us.</h2><p>For registration, events or sponsorship.</p></div>
+      <div class="ways"><a href="mailto:iea.mit.eie@gmail.com"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M2 16.5v-13l8 6.8 8-6.8v13zM5.6 16.5V6.6M14.4 16.5V6.6"/></svg><span>iea.mit.eie@gmail.com</span></a><a href="https://www.instagram.com/iea_mit/"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><rect x="2" y="2" width="16" height="16" rx="4.5"/><circle cx="10" cy="10" r="3.8"/><path d="M14.4 5.6h.01" stroke-width="2"/></svg><span>iea_mit</span></a></div></div>
+    <ul class="folk" id="folk"></ul>
+  </section>
 
   <section class="stop" id="finale" data-stop="finale"><div class="pin"><div class="copy">
     <h2>See you in Chromepet.</h2>
     <p>Madras Institute of Technology, Chromepet, Chennai 600044. March 2027.</p>
     <div class="row"><a class="btn" href="#passes">Get a pass</a><button class="link" data-act="finale">Send a signal</button></div>
     <address>
-      <a href="mailto:iea.26.mit@gmail.com"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M2 16.5v-13l8 6.8 8-6.8v13zM5.6 16.5V6.6M14.4 16.5V6.6"/></svg><span>iea.26.mit@gmail.com</span></a>
+      <a href="mailto:iea.mit.eie@gmail.com"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M2 16.5v-13l8 6.8 8-6.8v13zM5.6 16.5V6.6M14.4 16.5V6.6"/></svg><span>iea.mit.eie@gmail.com</span></a>
       <a href="https://www.google.com/maps/search/?api=1&amp;query=Madras+Institute+of+Technology%2C+Chromepet%2C+Chennai" target="_blank" rel="noopener" id="directions"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M10 18.5s6-6.2 6-10.5a6 6 0 0 0-12 0c0 4.3 6 10.5 6 10.5z"/><rect x="8" y="6" width="4" height="4"/></svg><span>Directions</span></a>
       <a href="https://www.instagram.com/iea_mit/"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><rect x="2" y="2" width="16" height="16" rx="4.5"/><circle cx="10" cy="10" r="3.8"/><path d="M14.4 5.6h.01" stroke-width="2"/></svg><span>Instagram</span></a>
     </address>
@@ -109,6 +121,11 @@
     </div>
     <footer><button class="btn" id="info-add"></button><p>Timings, team sizes and limits will be confirmed soon.</p></footer>
   </div>
+</dialog>
+<dialog class="photo" id="photo" aria-label="Photo">
+  <header><span id="photo-n"></span><button class="round" id="photo-x" aria-label="Close"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4.5 4.5l11 11M15.5 4.5l-11 11"/></svg></button></header>
+  <canvas id="photo-big"></canvas>
+  <footer><p id="photo-cap" aria-live="polite"></p><div><button class="round" id="photo-prev" aria-label="Previous photo"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M17 10H4M9 5l-5 5 5 5"/></svg></button><button class="round next" id="photo-next" aria-label="Next photo"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5"/></svg></button></div></footer>
 </dialog>
 <dialog class="info reg" id="reg" aria-labelledby="reg-name">
   <form class="info-in" id="reg-form">

@@ -2,7 +2,8 @@ import gsap from 'gsap';
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
 import * as THREE from 'three';
 import { createWorld, PATH, BACK, calm } from './world.js';
-import { EVENTS, EVENT_STOPS, PASSES, SPONSORS, TEAM, WORKSHOPS } from './data.js';
+import { CONTACTS, EVENTS, EVENT_STOPS, PASSES, SPONSORS, TEAM, WORKSHOPS } from './data.js';
+import { createPhotos } from './photos.js';
 
 gsap.registerPlugin(ScrollToPlugin);
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -36,23 +37,25 @@ stops.forEach(s => { s.col = new THREE.Color(s.tint); });
 const MARKS = [ // stand-in logos, one per sponsor
   '<circle cx="15" cy="20" r="10"/><rect x="21" y="10" width="14" height="20"/>', '<path d="M4 34 20 6l16 28z"/>', '<path d="M20 4a16 16 0 1 0 0 32 16 16 0 0 0 0-32zm0 9a7 7 0 1 1 0 14 7 7 0 0 1 0-14z"/>', '<rect x="4" y="6" width="32" height="7"/><rect x="4" y="17" width="22" height="7"/><rect x="4" y="28" width="12" height="7"/>',
   '<path d="M4 4h14v14H4zM22 22h14v14H22z"/><circle cx="29" cy="11" r="7"/>', '<path d="M20 3 37 20 20 37 3 20z"/>', '<rect x="4" y="4" width="32" height="32" rx="9"/>', '<path d="M4 36V4h10l12 18V4h10v32H26L14 18v18z"/>'];
-const TIER = { 1: 'Title sponsor', 2: 'Associate sponsor', 3: 'Partner' };
+const TIER = { 1: 'Title sponsor', 2: 'Associate sponsor', 3: 'Supporting sponsor' };
 $('#stand').innerHTML = [1, 2, 3].map(t => `<div class="step t${t}"><div class="row">${SPONSORS.map((s, i) => s.tier !== t ? '' : `<figure class="plq" role="listitem"><div class="face"><figcaption>${s.logo ? `<img src="${s.logo}" alt="">` : `<svg viewBox="0 0 40 40" aria-hidden="true">${MARKS[i % MARKS.length]}</svg>`}<span><b>${s.name}</b><em>${TIER[t]}</em></span></figcaption></div></figure>`).join('')}</div><div class="slab">${'<i></i>'.repeat(t === 1 ? 18 : t === 2 ? 26 : 32)}</div></div>`).join('');
 const build = [...$$('#stand .slab')].reverse().concat([...$$('#stand .t3 .plq'), ...$$('#stand .t2 .plq'), ...$$('#stand .t1 .plq')]);
 /* the steps are rows of small cubes; a red ripple runs out from where you click, like the scene floors */
 const cubes = $$('#stand .slab i'); let built = false;
 const ripple = (x, y) => { if (calm) return; cubes.forEach(c => { const r = c.getBoundingClientRect(), d = Math.hypot(r.left + r.width / 2 - x, r.top + r.height / 2 - y); c.style.animation = 'none'; void c.offsetWidth; c.style.animation = `ripple .9s ${(d / 900).toFixed(3)}s cubic-bezier(.3, 0, .3, 1)`; }); };
 $('#stand').addEventListener('click', e => ripple(e.clientX, e.clientY));
+$('#folk').innerHTML = CONTACTS.map(([role, name, tel]) => `<li><a href="tel:+91${tel.replace(' ', '')}"><span class="person"><small>${role}</small><b>${name}</b></span><span class="num">+91 ${tel}<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 3.5h3.8l1.7 4.2-2.2 1.6a11 11 0 0 0 4.4 4.4l1.6-2.2 4.2 1.7V17A14 14 0 0 1 3 3.5z"/></svg></span></a></li>`).join('');
+const photos = createPhotos(calm);
 /* scroll position: one short segment per section, filling as you pass through it */
 $('#progress').innerHTML = $$('[data-stop], .solid').map(() => '<i><b></b></i>').join(''); const segs = $$('#progress b'), marks = $$('[data-stop], .solid');
 function chrome(y) {
   const end = document.documentElement.scrollHeight - innerHeight;
   marks.forEach((el, i) => { const a = i ? el.offsetTop - vh * .5 : 0, b = i < marks.length - 1 ? marks[i + 1].offsetTop - vh * .5 : end, f = clamp((scrollY - a) / Math.max(1, b - a), 0, 1); segs[i].style.transform = `scaleY(${f})`; segs[i].parentNode.classList.toggle('now', f > 0 && f < 1); });
-  const p = calm ? 1 : clamp((y - solid.t + vh * .35) / (solid.h - vh * .65), 0, 1) / .8, n = build.length;
+  const p = calm ? 1 : clamp((y - spons.t + vh * .35) / (spons.h - vh * .65), 0, 1) / .8, n = build.length;
   build.forEach((el, i) => el.style.setProperty('--k', clamp(p * n - i * .92, 0, 1).toFixed(3)));
   if (p >= 1 && !built) { built = true; const r = $('#stand .t3 .slab').getBoundingClientRect(); ripple(r.left + r.width / 2, r.top); } else if (p < .3) built = false;
 }
-const solid = $('.solid'), nav = $('.nav'), links = $$('#menu a');
+const solid = {}, spons = {}, talk = {}, nav = $('.nav'), links = $$('#menu a');
 let vh = innerHeight, mobile = false;
 const PAD = { passes: { t: 1.5 }, about: {} }; // room for things the outline does not hold, such as the icons dropped in the tray
 function frameMobile(s) { // the whole scene, as large as the space between the menu and the words allows
@@ -70,7 +73,8 @@ function measure(soft) {
       if (soft === true && !calm) gsap.to(s, { ...to, duration: .6, ease: 'power3.out', overwrite: true }); else { gsap.killTweensOf(s); Object.assign(s, to); }
     } else { s.view = Math.max(s.id === 'hero' ? 15.5 : s.min || 12, w / (a * (s.frac || .54))); s.sx = s.x; s.sy = s.y || 0; }
   }
-  solid.t = solid.offsetTop; solid.h = solid.offsetHeight;
+  photos.fit(); const box = (o, a, b = a) => { o.t = a.offsetTop; o.h = b.offsetTop + b.offsetHeight - o.t; };
+  box(solid, $('#photos'), $('#contact')); box(spons, $('#sponsors')); box(talk, $('#contact')); // solid = the whole run of plain sections that cover the 3D world
 }
 const v = { focus: new THREE.Vector3(), sig: new THREE.Vector3(), view: 14, sx: 0, sy: 0, leg: 0, u: 0 }, col = new THREE.Color(), lerp = (a, b, t) => a + (b - a) * t;
 let dark = null, tint = '';
@@ -82,7 +86,7 @@ function solve(y) {
   v.focus.lerpVectors(q.f, s.f, u); v.sig.lerpVectors(PATH[q.i], PATH[s.i], u); v.leg = q.i; v.u = q === s ? 0 : u;
   v.view = lerp(q.view, s.view, u); v.sx = lerp(q.sx, s.sx, u); v.sy = lerp(q.sy, s.sy, u); if (u > 0 && u < 1) v.view *= 1 + Math.sin(u * Math.PI) * .12;
   const c = `#${col.lerpColors(q.col, s.col, u).getHexString()}`; if (c !== tint) document.body.style.setProperty('--tint', tint = c);
-  const d = !!(u > .5 ? s : q).dark; if (d !== dark) document.body.classList.toggle('dark', dark = d);
+  const d = !!s.dark && y > solid.t + solid.h - vh * .5; if (d !== dark) document.body.classList.toggle('dark', dark = d);
   nav.classList.toggle('on-light', y + 36 > solid.t && y + 36 < solid.t + solid.h); chrome(y);
   if (!calm) { // words step aside while the camera travels
     if (p) p.copy.style.opacity = 1 - clamp((y - p.b) / (vh * .3), 0, 1);
@@ -233,7 +237,7 @@ roles.forEach((b, i) => { b.onpointerenter = b.onclick = b.onfocus = () => role(
 
 /* ---------- loop ---------- */
 measure();
-let here = 'hero', clock = 0, mx = -1, my = -1;
+let here = 'hero', lit = 'hero', clock = 0, mx = -1, my = -1;
 const root = document.documentElement, SECTION = { technical: 'events', nontechnical: 'events' };
 if (world) {
   gsap.ticker.add((_, ms) => {
@@ -241,9 +245,10 @@ if (world) {
     const now = solve(sy);
     if (now && now !== here) {
       here = now; if (now !== 'hero') act(now);
-      links.forEach(a => { if (a.hash === '#' + (SECTION[now] || now)) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
     } else if (!now) here = null;
-    if (!(scrollY >= solid.t && scrollY + innerHeight <= solid.t + solid.h)) world.frame(clock, dt, v); // nothing to draw while the opaque sponsor section fills the screen
+    const mid = scrollY + vh / 2, spot = mid > talk.t ? 'contact' : mid > solid.t ? '' : now ? SECTION[now] || now : lit;
+    if (spot !== lit) { lit = spot; links.forEach(a => { if (a.hash === '#' + lit) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); }
+    if (!(scrollY >= solid.t && scrollY + innerHeight <= solid.t + solid.h)) world.frame(clock, dt, v); // nothing to draw while the plain sections fill the screen
     if (mx >= 0 && gsap.ticker.frame % 4 === 0) { root.style.cursor = world.pick(mx, my) ? 'pointer' : ''; mx = -1; }
   });
   const blocked = t => t.closest('a,button,input,label,p,h1,h2,dl,ul,.solid,.intro,dialog');

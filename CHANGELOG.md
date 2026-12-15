@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 2026-12-15
+- Updated from the 2027 brochure: event names (LawLeague, LieAbility, Card Clash-UNO, Aptrush), email, workshops, Kathirvel R as Treasurer, Bharath T, and a note on the school events.
+- Sponsors: the INTECHO'26 sponsors with real logos. "Partner" is now "Supporting".
+- New contact section with five people to call. "Contact" in the navbar leads there.
+- New photo wall: twelve mixed photos on a tile strip that moves sideways with the scroll. Drawn stand-ins until the real photos arrive.
+
 ## 2026-12-13
 - New IEA logo in the navbar, footer and favicon, with a light version for the dark closing scene and the open mobile menu.
 - Turned off text selection on buttons, headings, the navbar and other controls.
