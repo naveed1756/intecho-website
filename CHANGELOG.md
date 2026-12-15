@@ -4,7 +4,7 @@
 - Updated from the 2027 brochure: event names (LawLeague, LieAbility, Card Clash-UNO, Aptrush), email, workshops, Kathirvel R as Treasurer, and a note on the school events.
 - Sponsors: the INTECHO'26 sponsors with real logos. "Partner" is now "Supporting".
 - New contact section with five people to call. "Contact" in the navbar leads there.
-- Team: real photos of the nine office bearers, cropped so every face is the same size, in their own colours. The chosen one grows large and the others slide around it. Moving the mouse away releases it. Barath T's name corrected.
+- Team: real photos of the nine office bearers, cropped so every face is the same size, in their own colours. Corner marks glide to whoever is pointed at and the name slides up inside the photo. Portraits are larger on laptops. Barath T's name corrected.
 - New photo wall: twelve mixed photos on a tile strip that moves sideways with the scroll. Drawn stand-ins until the real photos arrive.
 
 ## 2026-12-13

@@ -202,22 +202,26 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; background: var
 #status { color: var(--fg-2); font-size: 1rem; line-height: 1.4; }
 
 /* team, sponsors, close */
-#team .copy { width: min(36vw, 480px); }
-.crew { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: min(100%, 56vh, 480px); margin-top: 26px; }
-.crew button { aspect-ratio: 1; border-radius: 3px; overflow: hidden; }
-.crew button { position: relative; display: grid; place-items: end center; background: rgb(27 43 38 / .08); }
-.crew button::after { content: ''; position: absolute; inset: auto 0 0; height: 5px; background: var(--tomato); transform: scaleX(0); transform-origin: 0 0; }
-.crew button.on { z-index: 1; }
-.crew button.on::after { transform: none; transition: transform .5s .25s cubic-bezier(.16, 1, .3, 1); }
-.crew svg { width: 78%; fill: rgb(27 43 38 / .2); transition: fill .3s; }
-.crew img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s cubic-bezier(.16, 1, .3, 1); }
-@media (hover: hover) { .crew button:hover:not(.on) img { transform: scale(1.06); } }
-.who { grid-area: 1 / 1 / 2 / -1; display: flex; align-items: baseline; gap: 14px; padding-bottom: 6px; max-width: none; }
+#team .copy { width: min(42vw, 68vh, 600px); }
+#team h2 { font-size: min(2.9vw, 4.7vh, 2.6rem); white-space: nowrap; }
+.crew { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 26px; }
+.crew button { position: relative; aspect-ratio: 1; overflow: hidden; display: grid; place-items: end center; background: rgb(27 43 38 / .08); outline: 0; }
+.crew svg { width: 78%; fill: rgb(27 43 38 / .2); }
+.crew img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s cubic-bezier(.16, 1, .3, 1); }
+.crew button.on img { transform: scale(1.05); }
+.tag { position: absolute; left: -2px; bottom: -2px; max-width: calc(100% + 4px); padding: 7px 12px 8px 10px; background: #dfe5e2; text-align: left; font-size: .8125rem; line-height: 1.3; color: var(--fg-2); transform: translateY(101%); transition: transform .45s cubic-bezier(.16, 1, .3, 1); }
+.tag b { display: block; font-weight: 500; font-size: .9375rem; color: var(--fg); }
+.crew button.on .tag { transform: none; }
+.sight { position: absolute; left: 0; top: 0; opacity: 0; pointer-events: none; z-index: 1; }
+.sight i { position: absolute; width: 22%; aspect-ratio: 1; border: 0 solid var(--tomato); }
+.sight i:nth-child(1) { left: -7px; top: -7px; border-width: 3px 0 0 3px; } .sight i:nth-child(2) { right: -7px; top: -7px; border-width: 3px 3px 0 0; }
+.sight i:nth-child(3) { left: -7px; bottom: -7px; border-width: 0 0 3px 3px; } .sight i:nth-child(4) { right: -7px; bottom: -7px; border-width: 0 3px 3px 0; }
+.who { display: none; grid-column: 1 / -1; order: -1; align-items: baseline; max-width: none; }
 .who b { font-weight: 500; font-size: 1.125rem; letter-spacing: -.01em; }
-.who { min-height: 2.25rem; }
-.who b:empty { display: none; }
 .who span { color: var(--fg-2); }
-#team .note { color: var(--fg-2); font-size: 1rem; margin-top: 16px; }
+#team .note { color: var(--fg-2); font-size: .9375rem; margin-top: 16px; max-width: none; white-space: nowrap; }
+@media (min-width: 901px) and (max-height: 800px) { #team .copy { padding-top: 40px; } .crew { margin-top: 18px; } .tag { font-size: .75rem; letter-spacing: -.01em; padding: 5px 7px 6px 9px; } .tag b { font-size: .875rem; } #team .note { font-size: .875rem; } }
+@media (min-width: 901px) and (max-height: 660px) { .tag { font-size: .6875rem; padding: 4px 4px 5px 7px; } .tag b { font-size: .8125rem; } #team .note { font-size: .8125rem; } }
 .solid { position: relative; background: #f6f7f5; color: var(--ink); --line: rgb(27 43 38 / .18); padding: 130px var(--pad) 120px; display: grid; grid-template-columns: 1fr 2fr; gap: 40px; }
 .solid h2 { font-size: clamp(1.75rem, 2.4vw, 2.375rem); }
 .head p { margin-top: 14px; color: var(--ink-2); font-size: 1rem; max-width: 30ch; }
@@ -324,8 +328,10 @@ address svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.4; s
   .chip { gap: 10px; padding: 0; white-space: nowrap; }
   #passes .row { margin-top: 8px; gap: 16px; min-height: 54px; }
   #passes #status { font-size: .8125rem; line-height: 1.35; }
-  .crew { grid-template-columns: repeat(6, 1fr); gap: 6px; width: 100%; margin-top: 12px; }
-  .who { gap: 12px; padding-bottom: 4px; }
+  #team h2 { font-size: clamp(1.5rem, 7.2vw, 2.25rem); }
+  .crew { grid-template-columns: repeat(5, 1fr); gap: 9px; margin-top: 12px; }
+  .who { display: flex; gap: 12px; padding-bottom: 4px; }
+  .tag { display: none; }
   .who b { font-size: 1rem; }
   #team .note { display: none; }
   .shops dt .link { font-size: .9375rem; }

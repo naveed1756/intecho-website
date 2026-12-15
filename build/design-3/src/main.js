@@ -29,7 +29,7 @@ const STOPS = {
   hero: { f: new THREE.Vector3(-5, 2, -1.6), w: 18, frac: .66, x: .22, y: .04, tint: '#e7ebe9' },
   about: { f: new THREE.Vector3(15.4, 2, 4.4), w: 11, frac: .5, x: -.46, y: -.2, tint: '#dde4e1' },
   technical: { f: at(2, 2.2), x: L, tint: '#d9e2e6' }, nontechnical: { f: at(3, 2), x: R, tint: '#dce4de' },
-  workshop: { f: at(4, 2.4), x: L, tint: '#dbe2e5' }, passes: { f: at(5, 1.4), x: R, tint: '#eae4d6' }, team: { f: at(6, 2.2), x: L, tint: '#dfe5e2' }, finale: { f: at(7, 4.7), x: R, w: 12, min: 14.2, tint: '#17231f', dark: 1 },
+  workshop: { f: at(4, 2.4), x: L, tint: '#dbe2e5' }, passes: { f: at(5, 1.4), x: R, tint: '#eae4d6' }, team: { f: at(6, 2.2), x: -.47, tint: '#dfe5e2' }, finale: { f: at(7, 4.7), x: R, w: 12, min: 14.2, tint: '#17231f', dark: 1 },
 };
 const stops = $$('[data-stop]').map((el, i) => ({ el, copy: $('.copy', el), id: el.dataset.stop, i, ...STOPS[el.dataset.stop] }));
 stops.forEach(s => { s.col = new THREE.Color(s.tint); });
@@ -100,7 +100,7 @@ let picks = ['code', 'imposter', 'uno'], cap = 3, note = '';
 $('#tickets').innerHTML = PASSES.map(p => `<button class="ticket" role="radio" data-n="${p.n}"><b>${p.name}</b><span>${p.n} events</span><span>₹${p.price}</span></button>`).join('');
 $('#chips').innerHTML = EVENTS.map(e => `<button class="chip" data-chip="${e.id}"><i></i>${e.name}</button>`).join('');
 const face = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="14" y="8" width="12" height="13"/><path d="M6 40v-6c0-5 4-9 9-9h10c5 0 9 4 9 9v6z"/></svg>';
-$('#crew').insertAdjacentHTML('afterbegin', TEAM.map((p, i) => `<button data-role="${i}" aria-label="${p.role}${p.name ? ', ' + p.name : ''}">${p.photo ? `<img src="${p.photo}" alt="" loading="lazy">` : face}</button>`).join(''));
+$('#crew').insertAdjacentHTML('afterbegin', TEAM.map((p, i) => `<button data-role="${i}" aria-label="${p.role}${p.name ? ', ' + p.name : ''}">${p.photo ? `<img src="${p.photo}" alt="" loading="lazy">` : face}<span class="tag"><b>${p.name}</b>${p.role}</span></button>`).join('') + '<div class="sight" aria-hidden="true"><i></i><i></i><i></i><i></i></div>');
 function paint() {
   const pass = PASSES.find(p => p.n === cap), left = cap - picks.length;
   $$('[data-add]').forEach(b => { const on = picks.includes(b.dataset.add); b.textContent = on ? (b.classList.contains('btn') ? 'Remove from pass' : 'Added to pass') : 'Add to pass'; b.classList.toggle('on', on); b.setAttribute('aria-label', `${on ? 'Remove from pass' : 'Add to pass'}: ${byId(b.dataset.add).name}`); });
@@ -231,49 +231,27 @@ addEventListener('directions', () => window.open($('#directions').href, '_blank'
 
 /* ---------- workshops and team ---------- */
 $('#yaw').oninput = e => { const st = world?.stations.workshop.state; if (st) { st.manual = true; st.yaw = e.target.value / 100 * 1.5; } };
-/* the portraits are a sliding puzzle. At rest they are an even 3 x 3 grid with nobody picked; the chosen one grows to 2 x 2 over the spot it was in and only the tiles it covers move into free space.
-   Phones have no hover, so there one person is always picked */
-const roles = $$('[data-role]'), narrow = matchMedia('(max-width: 900px)');
-let spots = [], cols = 4, rows = 3, big = -1, moving = 0, rest = 0;
-const inside = ([x, y], [X, Y]) => x >= X && x < X + 2 && y >= Y && y < Y + 2, far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-const cells = () => Array.from({ length: cols * rows }, (_, n) => [n % cols, Math.floor(n / cols)]);
-function deal() {
-  [cols, rows] = narrow.matches ? [6, 2] : [4, 3]; big = narrow.matches ? Math.max(big, 0) : -1;
-  if (big < 0) spots = roles.map((_, k) => [k % 3, Math.floor(k / 3)]);
-  else { const free = cells().filter(c => !inside(c, [0, 0])); spots = roles.map((_, k) => k === big ? [0, 0] : free.shift()); }
+/* portraits: four corner marks glide to whoever is pointed at, like a camera finding focus, and the name slides up inside the photo. Nothing else moves.
+   Leaving the photos lets go. Phones have no hover, so there one person is always picked and the name is on the line above */
+const roles = $$('[data-role]'), crew = $('#crew'), sight = $('.sight'), narrow = matchMedia('(max-width: 900px)');
+let chosen = -1;
+function pick(i, jump = calm) {
+  const was = chosen; chosen = i; roles.forEach((b, k) => b.classList.toggle('on', k === i));
+  if (i !== was) world?.stations.team.hop(i);
+  gsap.killTweensOf(sight);
+  if (i < 0) return gsap.to(sight, { opacity: 0, scale: 1.1, duration: calm ? 0 : .25, ease: 'power2.out' });
+  $('.who b').textContent = TEAM[i].role; $('.who span').textContent = TEAM[i].name;
+  const b = roles[i], to = { x: b.offsetLeft, y: b.offsetTop, width: b.offsetWidth, height: b.offsetHeight };
+  if (jump) gsap.set(sight, { ...to, opacity: 1, scale: 1 });
+  else if (was < 0) gsap.fromTo(sight, { ...to, opacity: 0, scale: 1.18 }, { opacity: 1, scale: 1, duration: .45, ease: 'back.out(2)' });
+  else gsap.to(sight, { ...to, opacity: 1, scale: 1, duration: .5, ease: 'expo.out' });
 }
-function grow(i) {
-  const at = spots[i], taken = t => spots.filter((s, k) => k !== i && k !== big && inside(s, t)).length;
-  const to = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([x, y]) => [at[0] - x, at[1] - y]).filter(([x, y]) => x >= 0 && y >= 0 && x <= cols - 2 && y <= rows - 2)
-    .sort((a, b) => big < 0 ? taken(a) - taken(b) : far(a, spots[big]) - far(b, spots[big]))[0];
-  const move = roles.map((_, k) => k).filter(k => k !== i && (k === big || inside(spots[k], to)));
-  const free = cells().filter(c => !inside(c, to) && !spots.some((s, k) => k !== i && !move.includes(k) && s[0] === c[0] && s[1] === c[1]));
-  move.forEach(k => { free.sort((a, b) => far(a, spots[k]) - far(b, spots[k])); spots[k] = free.shift(); });
-  spots[i] = to; big = i;
-}
-function arrange(change, still = calm) {
-  const was = roles.map(b => b.getBoundingClientRect());
-  change(); gsap.killTweensOf(roles); gsap.set(roles, { clearProps: 'transform' });
-  roles.forEach((b, k) => { const [c, r] = spots[k], s = k === big ? 2 : 1; b.style.gridArea = `${r + 2} / ${c + 1} / span ${s} / span ${s}`; b.classList.toggle('on', k === big); });
-  const p = TEAM[big]; $('.who b').textContent = p ? p.role : ''; $('.who span').textContent = p ? p.name || 'Name to be announced' : 'Point at a photo to see who it is.';
-  world?.stations.team.hop(big);
-  if (still) return;
-  moving = performance.now() + 420;
-  roles.forEach((b, k) => { const a = was[k], z = b.getBoundingClientRect(), x = a.left - z.left, y = a.top - z.top, scale = a.width / z.width;
-    if (Math.abs(x) + Math.abs(y) > 1 || Math.abs(scale - 1) > .01) gsap.fromTo(b, { x, y, scale, transformOrigin: '0 0' }, { x: 0, y: 0, scale: 1, duration: .7, ease: 'expo.out', clearProps: 'transform' }); });
-}
-arrange(deal, true); narrow.addEventListener('change', () => arrange(deal, true));
-const pick = i => { clearTimeout(rest); if (i !== big) arrange(() => grow(i)); };
-const release = () => { clearTimeout(rest); if (!narrow.matches && big >= 0) rest = setTimeout(() => arrange(deal), 140); };
-roles.forEach((b, i) => { b.onclick = b.onfocus = () => pick(i); });
-/* a mouse resting on a portrait picks it; passing over, or a tile sliding under a still mouse, does not */
-$('#crew').onpointermove = e => {
-  if (e.pointerType !== 'mouse') return;
-  clearTimeout(rest); const { clientX: x, clientY: y } = e;
-  rest = setTimeout(() => { const el = document.elementFromPoint(x, y), i = roles.indexOf(el?.closest('[data-role]')); if (i >= 0) pick(i); else if (el?.closest('.who')) release(); }, Math.max(90, moving - performance.now()));
-};
-$('#crew').onpointerleave = e => { if (e.pointerType === 'mouse') release(); };
-$('#crew').addEventListener('focusout', e => { if (!e.relatedTarget?.closest?.('#crew')) release(); });
+const settle = () => pick(narrow.matches ? Math.max(chosen, 0) : chosen, true);
+new ResizeObserver(settle).observe(crew); narrow.addEventListener('change', () => { chosen = narrow.matches ? 0 : -1; settle(); });
+const release = () => { if (!narrow.matches && chosen >= 0) pick(-1); };
+roles.forEach((b, i) => { b.onclick = b.onfocus = () => { if (i !== chosen) pick(i); }; b.onpointerenter = e => { if (e.pointerType === 'mouse' && i !== chosen) pick(i); }; });
+crew.onpointerleave = e => { if (e.pointerType === 'mouse') release(); };
+crew.addEventListener('focusout', e => { if (!crew.contains(e.relatedTarget)) release(); });
 
 /* ---------- loop ---------- */
 measure();
