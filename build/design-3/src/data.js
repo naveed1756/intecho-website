@@ -62,8 +62,8 @@ export const WORKSHOPS = [
 /* IEA office bearers 2026-27 (from IEA.pdf); photos go in public/team/ as square images */
 export const TEAM = [
   ['Chairperson', 'Hemakanth M'], ['Vice chairperson', 'Raakesh K R'], ['General secretary', 'Vaishnavi M', 'long'], ['Joint secretary', 'Gayathri V M', 'long'], ['Program secretary', 'Gurunathan R'],
-  ['Treasurer', 'Kathirvel R'], ['Event coordinator', 'Bharath T'], ['Head of public relations', 'Manoj Prabakar P'], ['Head of report team', 'Niranjana B', 'long'],
-].map(([role, name, look = 'short']) => ({ role, name, photo: '', look })); // look: 'short' (male figure) or 'long' (female figure: long hair with a plait, slimmer build)
+  ['Treasurer', 'Kathirvel R'], ['Event coordinator', 'Barath T'], ['Head of public relations', 'Manoj Prabakar P'], ['Head of report team', 'Niranjana B', 'long'],
+].map(([role, name, look = 'short']) => ({ role, name, look, photo: `${import.meta.env.BASE_URL}team/${name.split(' ')[0].toLowerCase()}.webp` })); // look: 'short' (male figure) or 'long' (female figure: long hair with a plait, slimmer build)
 /* the two event stops, in the order the arrows walk through them */
 export const EVENT_STOPS = {
   technical: ['code', 'tender', 'prompt', 'volt', 'law'],
@@ -77,7 +77,7 @@ export const SPONSORS = [
 /* people to call, shown in the contact section */
 export const CONTACTS = [
   ['Chairperson', 'Hemakanth M', '93614 42483'], ['Treasurer', 'Kathirvel R', '95005 34645'], ['General secretary', 'Vaishnavi M', '80153 14027'],
-  ['Event coordinator', 'Bharath T', '97156 78124'], ['Program secretary', 'Gurunathan R', '76393 14243'],
+  ['Event coordinator', 'Barath T', '97156 78124'], ['Program secretary', 'Gurunathan R', '76393 14243'],
 ];
 /* photo wall, from left to right. Put images in public/photos/ and set src to the file name; an empty src shows a drawn stand-in.
    The twelve places and their shapes are SLOTS in photos.js */

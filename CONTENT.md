@@ -39,7 +39,7 @@ Dropped from 2026: Code Craze (now CodeSpector), Quiz Arena, Tech Guess (now Tec
 | Siemens Workshop | 3-hour hands-on workshop introducing Industry 4.0 concepts using Siemens PLC and MTAB Mechatronics stations. Real-time automation across a complete smart manufacturing process. | 1FAIpQLSeRFgzYUXG_F2hztiRHPivb8wk-BbbRvBHO9YdjPgQn8FUKAw |
 
 ## IEA office bearers 2026-27 (from misc/dets/IEA.pdf; staff not shown on the site)
-Hemakanth M (Chairperson), Raakesh K R (Vice Chairperson), Vaishnavi M (General Secretary), Gayathri V M (Joint Secretary), Gurunathan R (Program Secretary), Kathirvel R (Treasurer), Bharath T (Event Coordinator), Manoj Prabakar P (Head of Public Relations), Niranjana B (Head of Report Team).
+Hemakanth M (Chairperson), Raakesh K R (Vice Chairperson), Vaishnavi M (General Secretary), Gayathri V M (Joint Secretary), Gurunathan R (Program Secretary), Kathirvel R (Treasurer), Barath T (Event Coordinator), Manoj Prabakar P (Head of Public Relations), Niranjana B (Head of Report Team).
 IEA logo: misc/brand/iea-logo-original.png (site copy in public/iea-logo.webp).
 
 ## Sponsors (2026)
