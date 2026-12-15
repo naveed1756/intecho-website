@@ -214,6 +214,8 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; background: var
 @media (hover: hover) { .crew button:hover:not(.on) img { transform: scale(1.06); } }
 .who { grid-area: 1 / 1 / 2 / -1; display: flex; align-items: baseline; gap: 14px; padding-bottom: 6px; max-width: none; }
 .who b { font-weight: 500; font-size: 1.125rem; letter-spacing: -.01em; }
+.who { min-height: 2.25rem; }
+.who b:empty { display: none; }
 .who span { color: var(--fg-2); }
 #team .note { color: var(--fg-2); font-size: 1rem; margin-top: 16px; }
 .solid { position: relative; background: #f6f7f5; color: var(--ink); --line: rgb(27 43 38 / .18); padding: 130px var(--pad) 120px; display: grid; grid-template-columns: 1fr 2fr; gap: 40px; }
