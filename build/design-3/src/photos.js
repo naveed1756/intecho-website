@@ -3,7 +3,9 @@ import { PHOTOS } from './data.js';
 
 /* ---------- photo wall: a long strip of square tiles that moves sideways as you scroll ----------
    The signal path runs through it as a square wave. Each column waits until it comes into view, jumps up in tomato,
-   then settles as path, blank tile or a piece of a photo that sharpens from coarse blocks. */
+   then settles as path, blank tile or a piece of a photo that sharpens from coarse blocks.
+   Built for phones: every column is its own small canvas, so a frame only redraws the two or three that are moving, and each photo is a
+   still picture under the columns, which leave its place clear piece by piece. */
 const ROWS = 7, COLS = 35;
 const SLOTS = [ // one place per photo: x, y, width, height in tiles
   [0, 0, 6, 4], [0, 5, 3, 2], [4, 5, 3, 2], [9, 0, 3, 2], [8, 3, 6, 4], [15, 0, 5, 3],
@@ -37,57 +39,77 @@ const cover = (img, w, h) => { // img cut to fill w × h, favouring the upper pa
 };
 
 export function createPhotos(calm) {
-  const $ = s => document.querySelector(s), sec = $('#photos'), hold = $('#photos .hold'), wall = $('#photos .wall'), strip = $('#strip'), cv = $('#strip canvas'), g = cv.getContext('2d');
-  let S = 0, css = 0, lift = 0, run = 0, imgs = null, asked = false, maps = [], W = 0, H = 0, x = -1, pulse = null, rest = 0, hot = -1;
-  const start = Array(COLS).fill(0), live = new Set();
+  const $ = s => document.querySelector(s), sec = $('#photos'), hold = $('#photos .hold'), wall = $('#photos .wall'), strip = $('#strip');
+  let S = 0, css = 0, lift = 0, run = 0, imgs = null, asked = false, ready = false, maps = [], W = 0, H = 0, x = -1, pulse = null, rest = 0, top = 0, tall = 0, inset = 0, wide = 0, job = 0;
+  const start = Array(COLS).fill(0), live = new Set(), set = [], look = [];
 
-  strip.insertAdjacentHTML('beforeend', PHOTOS.map((p, n) => { const [a, b, w, h] = SLOTS[n]; return `<button data-n="${n}" aria-label="Open photo: ${p.caption}" style="left:${a / COLS * 100}%;top:${b / ROWS * 100}%;width:${w / COLS * 100}%;height:${h / ROWS * 100}%"><span>${p.caption}</span></button>`; }).join(''));
-  const buttons = [...strip.querySelectorAll('button')];
+  strip.insertAdjacentHTML('beforeend', PHOTOS.map((p, n) => { const [a, b, w, h] = SLOTS[n]; return `<button data-n="${n}" aria-label="Open photo: ${p.caption}" style="left:${a / COLS * 100}%;top:${b / ROWS * 100}%;width:${w / COLS * 100}%;height:${h / ROWS * 100}%"><span>${p.caption}</span></button>`; }).join('') + CELLS.map((_, c) => `<canvas aria-hidden="true" style="left:${c / COLS * 100}%;width:${100 / COLS}%"></canvas>`).join(''));
+  const buttons = [...strip.querySelectorAll('button')], cvs = [...strip.querySelectorAll('canvas')], pens = cvs.map(c => c.getContext('2d'));
 
   function fit() {
-    if (innerWidth === W && Math.abs(innerHeight - H) < 120) return; W = innerWidth; H = innerHeight; // ignore the address bar coming and going
-    const dpr = Math.min(2, devicePixelRatio || 1), room = hold.clientHeight - $('#photos h2').offsetHeight - (W > 900 ? 44 : 34);
-    S = Math.floor(Math.max(40, Math.min(room / ROWS, (wall.clientWidth - 40) / (W > 900 ? 9 : 4.4))) * dpr); css = S / dpr; lift = Math.ceil(S * .34);
-    strip.style.width = css * COLS + 'px'; strip.style.height = css * ROWS + 'px'; cv.width = S * COLS; cv.height = S * ROWS + lift; cv.style.height = cv.height / dpr + 'px'; cv.style.top = -lift / dpr + 'px';
-    run = Math.max(0, css * COLS + parseFloat(getComputedStyle(strip).marginLeft) * 2 - wall.clientWidth); sec.style.height = hold.clientHeight + run + 'px'; x = -1;
-    if (imgs) cut(); for (let c = 0; c < COLS; c++) column(c, performance.now());
+    if (innerWidth !== W || Math.abs(innerHeight - H) >= 120) { // ignore the address bar coming and going
+      W = innerWidth; H = innerHeight;
+      const dpr = Math.min(2, devicePixelRatio || 1), room = hold.clientHeight - $('#photos h2').offsetHeight - (W > 900 ? 44 : 34);
+      S = Math.floor(Math.max(40, Math.min(room / ROWS, (wall.clientWidth - 40) / (W > 900 ? 9 : 4.4))) * dpr); css = S / dpr; lift = Math.ceil(S * .34);
+      strip.style.width = css * COLS + 'px'; strip.style.height = css * ROWS + 'px';
+      cvs.forEach(cv => { cv.width = S; cv.height = S * ROWS + lift; cv.style.height = cv.height / dpr + 'px'; cv.style.top = -lift / dpr + 'px'; });
+      run = Math.max(0, css * COLS + parseFloat(getComputedStyle(strip).marginLeft) * 2 - wall.clientWidth); sec.style.height = hold.clientHeight + run + 'px'; x = -1;
+      if (imgs) cut(); redraw();
+    }
+    top = sec.offsetTop; tall = sec.offsetHeight; inset = strip.offsetLeft; wide = wall.clientWidth;
   }
-  const cut = () => { maps = imgs.map((im, n) => { const [, , w, h] = SLOTS[n]; return [...STEPS.map(k => cover(im, w * k, h * k)), cover(im, w * S, h * S)]; }); };
-  function tile(c, r, up, top, side) {
-    const i = Math.max(1, S * .03), z = up * S * .3, a = c * S + i, b = r * S + i + lift, s = S - i * 2;
-    if (z > .5) { g.fillStyle = side; g.fillRect(a, b - z + s, s, z); } g.fillStyle = top; g.fillRect(a, b - z, s, s);
-    if (z > 1) { g.strokeStyle = 'rgb(255 255 255 / .3)'; g.lineWidth = Math.max(1, S * .012); g.strokeRect(a + 1, b - z + 1, s - 2, s - 2); }
+  const redraw = () => { look.length = 0; for (let c = 0; c < COLS; c++) column(c, performance.now()); };
+  async function cut() { // one photo per frame, so preparing them never holds up the scroll
+    const me = ++job;
+    for (let n = 0; n < imgs.length; n++) {
+      const [, , w, h] = SLOTS[n], full = cover(imgs[n], w * S, h * S); maps[n] = [...STEPS.map(k => cover(full, w * k, h * k)), full];
+      buttons[n].querySelector('canvas')?.remove(); buttons[n].prepend(full); await new Promise(requestAnimationFrame); if (me !== job) return;
+    }
+    ready = true; redraw();
   }
-  function column(c, now) { // a jumping tile only ever covers the one above it, so each column can be redrawn on its own
-    g.clearRect(c * S, 0, S, cv.height); g.imageSmoothingEnabled = false;
+  function tile(g, r, up, face, side) {
+    const i = Math.max(1, S * .03), z = up * S * .3, b = r * S + i + lift, s = S - i * 2;
+    if (z > .5) { g.fillStyle = side; g.fillRect(i, b - z + s, s, z); } g.fillStyle = face; g.fillRect(i, b - z, s, s);
+    if (z > 1) { g.strokeStyle = 'rgb(255 255 255 / .3)'; g.lineWidth = Math.max(1, S * .012); g.strokeRect(i + 1, b - z + 1, s - 2, s - 2); }
+  }
+  const age = (c, r, now) => start[c] ? now - start[c] - Math.abs(r - MID[c]) * LAG : -1, glow = k => pulse === null ? 0 : Math.max(0, 1 - Math.abs(k.p - pulse) / 2.5);
+  const stage = t => t < 0 ? -1 : t < JUMP ? -2 : Math.min(STEPS.length, Math.floor((t - JUMP) / SHARPEN * STEPS.length));
+  function column(c, now) { // drawn again only when something in it has changed; a jumping tile covers only the one above it
+    const now_ = CELLS[c].map((k, r) => { const t = age(c, r, now), s = stage(t); return s === -2 ? t : k?.p !== undefined ? s < 0 ? -1 : 9 + glow(k) : k ? s : Math.min(s, 0); }).join(); if (now_ === look[c]) return; look[c] = now_;
+    const g = pens[c]; g.clearRect(0, 0, S, S * ROWS + lift); g.imageSmoothingEnabled = false;
     for (let r = 0; r < ROWS; r++) {
-      const k = CELLS[c][r], t = start[c] ? now - start[c] - Math.abs(r - MID[c]) * LAG : -1;
-      if (t < 0) tile(c, r, 0, BLANK); else if (t < JUMP) tile(c, r, Math.sin(t / JUMP * Math.PI), TOMATO, SHADE);
-      else if (!k) tile(c, r, 0, BLANK);
-      else if (k.p !== undefined) { const q = pulse === null ? 0 : Math.max(0, 1 - Math.abs(k.p - pulse) / 2.5); tile(c, r, q * .8, q > .35 ? TOMATO : PINK, q > .35 ? SHADE : '#d39a8a'); }
-      else { const u = (t - JUMP) / SHARPEN, l = u >= 1 ? STEPS.length : Math.floor(u * STEPS.length), n = u >= 1 ? S : STEPS[l], e = u >= 1 ? 0 : Math.max(1, S * .02); g.drawImage(maps[k.n][l], k.i * n, k.j * n, n, n, c * S + e, r * S + lift + e, S - e * 2, S - e * 2); }
+      const k = CELLS[c][r], t = age(c, r, now), sharp = stage(t) === STEPS.length;
+      if (k?.n !== undefined && !sharp) { g.fillStyle = '#e7ebe9'; g.fillRect(0, r * S + lift, S, S); } // hides the still picture until this piece is sharp
+      if (t < 0) tile(g, r, 0, BLANK); else if (t < JUMP) tile(g, r, Math.sin(t / JUMP * Math.PI), TOMATO, SHADE);
+      else if (!k) tile(g, r, 0, BLANK);
+      else if (k.p !== undefined) { const q = glow(k); tile(g, r, q * .8, q > .35 ? TOMATO : PINK, q > .35 ? SHADE : '#d39a8a'); }
+      else if (!sharp && maps[k.n]) { const l = stage(t), m = maps[k.n][l], n = m.width / SLOTS[k.n][2], e = Math.max(1, S * .02); g.drawImage(m, k.i * n, k.j * n, n, n, e, r * S + lift + e, S - e * 2, S - e * 2); }
     }
   }
   function frame(_, ms) {
-    const top = sec.offsetTop, y = scrollY, now = performance.now();
-    if (!asked && y > top - innerHeight * 3) { asked = true; Promise.all(PHOTOS.map(load)).then(r => { imgs = r; cut(); }); }
-    if (y < top - innerHeight || y > top + sec.offsetHeight) return;
-    const to = Math.min(run, Math.max(0, y - top)), nx = x < 0 || calm ? to : Math.abs(to - x) < .3 ? to : x + (to - x) * Math.min(1, ms / 90); // a short glide behind the scroll
+    const y = scrollY;
+    if (!asked && y > top - H * 3) { asked = true; Promise.all(PHOTOS.map(load)).then(r => { imgs = r; cut(); }); }
+    if (y < top - H * 1.2 || y > top + tall) return;
+    const now = performance.now(), to = Math.min(run, Math.max(0, y - top)), nx = x < 0 || calm ? to : Math.abs(to - x) < .3 ? to : x + (to - x) * Math.min(1, ms / 90); // a short glide behind the scroll
     if (nx !== x) { x = nx; strip.style.transform = `translate3d(${-x}px,0,0)`; }
-    if (!imgs || y < top - innerHeight * .55) return;
-    const left = strip.offsetLeft - x, edge = wall.clientWidth * (x >= run - 2 ? 1 : .93);
+    if (!ready || y < top - H * (W > 900 ? .55 : .25)) return; // phones wait until the 3D scene is nearly covered, so the two never run hard together
+    const left = inset - x, edge = wide * (x >= run - 2 ? 1 : .93);
     let last = 0;
     for (let c = 0; c < COLS; c++) {
       const a = left + c * css;
-      if (!start[c] && a < edge) { start[c] = calm || a + css < 0 ? 1 : Math.max(now, Math.min(last + 60, now + a / css * 60)); live.add(c); SLOTS.forEach(([sx], n) => { if (sx + 2 === c) buttons[n].classList.add('on'); }); buttons.forEach(b => b.classList.contains('on') && b.style.setProperty('--wait', Math.max(0, start[c] - now) + 'ms')); }
+      if (!start[c] && a < edge) { start[c] = calm || a + css < 0 ? 1 : Math.max(now, Math.min(last + 60, now + a / css * 60)); live.add(c); }
       last = Math.max(last, start[c]);
     }
     if (!calm && !live.size) { rest += ms; if (pulse === null && rest > 2200) pulse = TRACK.findIndex(([c]) => left + c * css > -css) - 3; } // now and then the signal runs through again
     if (pulse !== null) {
       const was = pulse; pulse += Math.min(ms, 50) * .016; for (let p = Math.floor(was) - 3; p <= pulse + 3; p++) if (TRACK[p]) live.add(TRACK[p][0]);
-      const at = TRACK[Math.floor(pulse) - 3]; if (pulse > TRACK.length + 3 || at && left + at[0] * css > wall.clientWidth) { pulse = null; rest = 0; }
+      const at = TRACK[Math.floor(pulse) - 3]; if (pulse > TRACK.length + 3 || at && left + at[0] * css > wide) { pulse = null; rest = 0; }
     }
-    live.forEach(c => { column(c, now); if (now - start[c] > DONE && (pulse === null || !TRACK.some(([tc], p) => tc === c && Math.abs(p - pulse) < 4))) live.delete(c); });
+    if (live.size) SLOTS.forEach(([a], n) => { // the still picture waits under its columns; the caption follows once three of them are sharp
+      if (set[n] === 2 || !start[a]) return;
+      if (!set[n] && now - start[a] > JUMP) { set[n] = 1; buttons[n].classList.add('in'); } if (start[a + 2] && now - start[a + 2] > DONE) { set[n] = 2; buttons[n].classList.add('set'); }
+    });
+    live.forEach(c => { column(c, now); if (now - start[c] > DONE && (pulse === null || !TRACK.some(([tc], p) => tc === c && Math.abs(p - pulse) < 4)) && !SLOTS.some(([a], n) => a + 2 === c && set[n] !== 2)) live.delete(c); });
   }
   gsap.ticker.add(frame);
 

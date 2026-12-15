@@ -48,11 +48,12 @@ $('#folk').innerHTML = CONTACTS.map(([role, name, tel]) => `<li><a href="tel:+91
 const photos = createPhotos(calm);
 /* scroll position: one short segment per section, filling as you pass through it */
 $('#progress').innerHTML = $$('[data-stop], .solid').map(() => '<i><b></b></i>').join(''); const segs = $$('#progress b'), marks = $$('[data-stop], .solid');
+let tops = [], end = 1, raised = -1; const fill = []; // where each section starts, read once per layout instead of on every frame
 function chrome(y) {
-  const end = document.documentElement.scrollHeight - innerHeight;
-  marks.forEach((el, i) => { const a = i ? el.offsetTop - vh * .5 : 0, b = i < marks.length - 1 ? marks[i + 1].offsetTop - vh * .5 : end, f = clamp((scrollY - a) / Math.max(1, b - a), 0, 1); segs[i].style.transform = `scaleY(${f})`; segs[i].parentNode.classList.toggle('now', f > 0 && f < 1); });
+  const at = scrollY;
+  segs.forEach((el, i) => { const a = i ? tops[i] - vh * .5 : 0, b = i < tops.length - 1 ? tops[i + 1] - vh * .5 : end, f = +clamp((at - a) / Math.max(1, b - a), 0, 1).toFixed(3); if (f === fill[i]) return; fill[i] = f; el.style.transform = `scaleY(${f})`; el.parentNode.classList.toggle('now', f > 0 && f < 1); });
   const p = calm ? 1 : clamp((y - spons.t + vh * .35) / (spons.h - vh * .65), 0, 1) / .8, n = build.length;
-  build.forEach((el, i) => el.style.setProperty('--k', clamp(p * n - i * .92, 0, 1).toFixed(3)));
+  if (p !== raised) { raised = p; build.forEach((el, i) => { const k = clamp(p * n - i * .92, 0, 1).toFixed(3); if (k !== el.k) el.style.setProperty('--k', el.k = k); }); }
   if (p >= 1 && !built) { built = true; const r = $('#stand .t3 .slab').getBoundingClientRect(); ripple(r.left + r.width / 2, r.top); } else if (p < .3) built = false;
 }
 const solid = {}, spons = {}, talk = {}, nav = $('.nav'), links = $$('#menu a');
@@ -74,10 +75,10 @@ function measure(soft) {
     } else { s.view = Math.max(s.id === 'hero' ? 15.5 : s.min || 12, w / (a * (s.frac || .54))); s.sx = s.x; s.sy = s.y || 0; }
   }
   photos.fit(); const box = (o, a, b = a) => { o.t = a.offsetTop; o.h = b.offsetTop + b.offsetHeight - o.t; };
-  box(solid, $('#photos'), $('#contact')); box(spons, $('#sponsors')); box(talk, $('#contact')); // solid = the whole run of plain sections that cover the 3D world
+  box(solid, $('#photos'), $('#contact')); box(spons, $('#sponsors')); box(talk, $('#contact')); tops = marks.map(el => el.offsetTop); end = document.documentElement.scrollHeight - innerHeight; // solid = the whole run of plain sections that cover the 3D world
 }
 const v = { focus: new THREE.Vector3(), sig: new THREE.Vector3(), view: 14, sx: 0, sy: 0, leg: 0, u: 0 }, col = new THREE.Color(), lerp = (a, b, t) => a + (b - a) * t;
-let dark = null, tint = '';
+let dark = null, tint = '', flat = false; // flat: plain sections fill the screen, so nothing behind them needs drawing
 function solve(y) {
   let k = 0; while (k < stops.length - 1 && y > stops[k].b) k++;
   const s = stops[k], p = stops[k - 1]; let u = 1;
@@ -85,7 +86,7 @@ function solve(y) {
   const q = u < 1 ? p : s;
   v.focus.lerpVectors(q.f, s.f, u); v.sig.lerpVectors(PATH[q.i], PATH[s.i], u); v.leg = q.i; v.u = q === s ? 0 : u;
   v.view = lerp(q.view, s.view, u); v.sx = lerp(q.sx, s.sx, u); v.sy = lerp(q.sy, s.sy, u); if (u > 0 && u < 1) v.view *= 1 + Math.sin(u * Math.PI) * .12;
-  const c = `#${col.lerpColors(q.col, s.col, u).getHexString()}`; if (c !== tint) document.body.style.setProperty('--tint', tint = c);
+  const c = `#${col.lerpColors(q.col, s.col, u).getHexString()}`; if (c !== tint && !flat) document.body.style.setProperty('--tint', tint = c);
   const d = !!s.dark && y > solid.t + solid.h - vh * .5; if (d !== dark) document.body.classList.toggle('dark', dark = d);
   nav.classList.toggle('on-light', y + 36 > solid.t && y + 36 < solid.t + solid.h); chrome(y);
   if (!calm) { // words step aside while the camera travels
@@ -260,13 +261,14 @@ const root = document.documentElement, SECTION = { technical: 'events', nontechn
 if (world) {
   gsap.ticker.add((_, ms) => {
     const dt = Math.min(ms, 50) / 1000; clock += dt; sy = calm ? scrollY : sy + (scrollY - sy) * Math.min(1, dt * 9);
+    const top = scrollY, cover = top >= solid.t && top + innerHeight <= solid.t + solid.h; if (cover !== flat) document.body.classList.toggle('flat', flat = cover);
     const now = solve(sy);
     if (now && now !== here) {
       here = now; if (now !== 'hero') act(now);
     } else if (!now) here = null;
     const mid = scrollY + vh / 2, spot = mid > talk.t ? 'contact' : mid > solid.t ? '' : now ? SECTION[now] || now : lit;
     if (spot !== lit) { lit = spot; links.forEach(a => { if (a.hash === '#' + lit) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); }
-    if (!(scrollY >= solid.t && scrollY + innerHeight <= solid.t + solid.h)) world.frame(clock, dt, v); // nothing to draw while the plain sections fill the screen
+    if (!flat) world.frame(clock, dt, v);
     if (mx >= 0 && gsap.ticker.frame % 4 === 0) { root.style.cursor = world.pick(mx, my) ? 'pointer' : ''; mx = -1; }
   });
   const blocked = t => t.closest('a,button,input,label,p,h1,h2,dl,ul,.solid,.intro,dialog');

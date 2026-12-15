@@ -6,6 +6,7 @@
 - New contact section with five people to call. "Contact" in the navbar leads there.
 - Team: real photos of the nine office bearers, cropped so every face is the same size, in their own colours. Corner marks glide to whoever is pointed at and the name slides up inside the photo. Portraits are larger on laptops. Barath T's name corrected.
 - New photo wall: twelve mixed photos on a tile strip that moves sideways with the scroll. Drawn stand-ins until the real photos arrive.
+- Photo wall runs two to three times faster on phones: one small canvas per column instead of one huge one, and no page-wide style changes while the plain sections cover the 3D scene.
 
 ## 2026-12-13
 - New IEA logo in the navbar, footer and favicon, with a light version for the dark closing scene and the open mobile menu.
