@@ -481,7 +481,7 @@ button, .btn, .link, .round, .nav, .brand, .intro, h1, h2, h3, h4, dt, label > s
 .strip { position: relative; margin: 0 var(--pad); will-change: transform; }
 .strip > canvas { position: absolute; pointer-events: none; }
 .strip button { position: absolute; overflow: hidden; }
-.strip button canvas { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; } .strip .in canvas { visibility: visible; }
+.strip button img { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; } .strip .in img { visibility: visible; }
 .strip button:focus-visible { outline: 3px solid var(--tomato); outline-offset: -3px; }
 /* caption: a notch cut out of the photo's lower left corner */
 .strip span { position: absolute; left: 0; bottom: 0; display: flex; align-items: center; gap: 8px; max-width: 100%; padding: 7px 12px 2px 0; background: #e7ebe9; font-size: .8125rem; font-weight: 500; line-height: 1.3; white-space: nowrap; translate: 0 102%; transition: translate .6s var(--out); }

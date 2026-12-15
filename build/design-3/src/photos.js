@@ -21,9 +21,11 @@ const MID = CELLS.map(c => { const ys = c.map((k, y) => k?.p !== undefined ? y :
 const STEPS = [1, 2, 4, 9], JUMP = 170, SHARPEN = 420, LAG = 45, DONE = JUMP + SHARPEN + LAG * ROWS; // blocks per tile while sharpening; times in ms
 const TOMATO = '#ee4e2c', SHADE = '#b93a1f', PINK = '#f0b9a9', BLANK = '#dbe1de';
 
+const KEEP = { willReadFrequently: true }; // held in normal memory: phones throw away graphics memory while the browser is in the background
+
 /* stand-in picture until a real one is set in data.js: square figures on a plain floor */
 function drawn(k) {
-  const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 960; c.height = 640;
+  const c = document.createElement('canvas'), g = c.getContext('2d', KEEP); c.width = 960; c.height = 640;
   const box = (f, ...r) => { g.fillStyle = f; g.fillRect(...r); }, cloth = ['#1b2b26', '#7396ab', '#f4f5f2', '#d3a046', '#7d9c88', '#4a5b55'], n = 5 + k % 4;
   box(['#c9d3d0', '#d8d0bd', '#c3cfd6', '#cfd6c8', '#d9c9c2', '#cdd2cf'][k % 6], 0, 0, 960, 640); box('rgb(255 255 255 / .35)', 90 + k * 30, 70, 420, 230); box('rgb(27 43 38 / .14)', 0, 470, 960, 170);
   for (let i = 0; i < n; i++) {
@@ -34,7 +36,7 @@ function drawn(k) {
 }
 const load = (p, k) => !p.src ? Promise.resolve(drawn(k)) : new Promise(done => { const i = new Image(); i.onload = () => i.decode().catch(() => {}).then(() => done(i)); i.onerror = () => done(drawn(k)); i.src = p.src; });
 const cover = (img, w, h) => { // img cut to fill w × h, favouring the upper part, where faces are
-  const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h));
+  const c = document.createElement('canvas'), g = c.getContext('2d', KEEP); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h));
   const s = Math.max(c.width / img.width, c.height / img.height); g.imageSmoothingQuality = 'high'; g.drawImage(img, (c.width - img.width * s) / 2, (c.height - img.height * s) * .4, img.width * s, img.height * s); return c;
 };
 
@@ -59,11 +61,13 @@ export function createPhotos(calm) {
     top = sec.offsetTop; tall = sec.offsetHeight; inset = strip.offsetLeft; wide = wall.clientWidth;
   }
   const redraw = () => { look.length = 0; for (let c = 0; c < COLS; c++) column(c, performance.now()); };
+  cvs.forEach(cv => cv.addEventListener('contextrestored', redraw)); document.addEventListener('visibilitychange', () => { if (!document.hidden) { redraw(); if (box.open) show(at); } }); // coming back to the page: paint the tiles again
   async function cut() { // one photo per frame, so preparing them never holds up the scroll
     const me = ++job;
     for (let n = 0; n < imgs.length; n++) {
-      const [, , w, h] = SLOTS[n], full = cover(imgs[n], w * S, h * S); maps[n] = [...STEPS.map(k => cover(full, w * k, h * k)), full];
-      buttons[n].querySelector('canvas')?.remove(); buttons[n].prepend(full); await new Promise(requestAnimationFrame); if (me !== job) return;
+      const [, , w, h] = SLOTS[n], full = cover(imgs[n], w * S, h * S), still = new Image(), old = buttons[n].querySelector('img'); maps[n] = STEPS.map(k => cover(full, w * k, h * k));
+      const blob = await new Promise(done => full.toBlob(done, 'image/webp', .92)); still.alt = ''; still.draggable = false; still.src = URL.createObjectURL(blob); await still.decode().catch(() => {});
+      if (me !== job) return URL.revokeObjectURL(still.src); if (old) URL.revokeObjectURL(old.src); old?.remove(); buttons[n].prepend(still); await new Promise(requestAnimationFrame); if (me !== job) return;
     }
     ready = true; redraw();
   }

@@ -74,6 +74,9 @@ function measure(soft) {
       if (soft === true && !calm) gsap.to(s, { ...to, duration: .6, ease: 'power3.out', overwrite: true }); else { gsap.killTweensOf(s); Object.assign(s, to); }
     } else { s.view = Math.max(s.id === 'hero' ? 15.5 : s.min || 12, w / (a * (s.frac || .54))); s.sx = s.x; s.sy = s.y || 0; }
   }
+  places();
+}
+function places() { // where the plain sections start
   photos.fit(); const box = (o, a, b = a) => { o.t = a.offsetTop; o.h = b.offsetTop + b.offsetHeight - o.t; };
   box(solid, $('#photos'), $('#contact')); box(spons, $('#sponsors')); box(talk, $('#contact')); tops = marks.map(el => el.offsetTop); end = document.documentElement.scrollHeight - innerHeight; // solid = the whole run of plain sections that cover the 3D world
 }
@@ -285,7 +288,7 @@ addEventListener('resize', () => {
 let tx = 0, ty = 0, held = null;
 addEventListener('touchstart', e => { const t = e.touches[0]; tx = t.clientX; ty = t.clientY; held = e.touches.length === 1 && !e.target.closest('.intro, dialog, .nav, .chips, .shops, .crew, input') ? stops.find(s => s.id === here && s.el.classList.contains('event')) : null; }, { passive: true });
 addEventListener('touchend', e => { const t = e.changedTouches[0], dx = t.clientX - tx; if (held && Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(t.clientY - ty) * 1.8) $(dx < 0 ? '.next' : '.prev', held.el).click(); held = null; }, { passive: true });
-document.fonts.ready.then(() => measure());
+document.fonts.ready.then(() => measure()); new ResizeObserver(places).observe(document.body); // anything that changes the page's height moves them
 
 /* ---------- opening page: a poster that breaks into tiles and lets the wordmark stand up ---------- */
 (async () => {
