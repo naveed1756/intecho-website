@@ -1,11 +1,12 @@
 @import '@fontsource-variable/mona-sans/standard.css';
 :root {
-  --ink: #1b2b26; --ink-2: #4a5b55; --tomato: #ee4e2c; --tint: #e7ebe9; --line: rgb(27 43 38 / .18);
+  --ink: #1b2b26; --ink-2: #4a5b55; --tomato: #ee4e2c; --line: rgb(27 43 38 / .18);
   --fg: var(--ink); --fg-2: var(--ink-2); --btn: var(--ink); --btn-fg: #fff;
   --pad: clamp(20px, 3.4vw, 56px); --out: cubic-bezier(.16, 1, .3, 1);
 }
 * { box-sizing: border-box; margin: 0; }
 html { -webkit-tap-highlight-color: transparent; scrollbar-width: none; -webkit-text-size-adjust: 100%; }
+@property --tint { syntax: '<color>'; inherits: false; initial-value: #e7ebe9; } /* the background colour; not inherited, so changing it while scrolling restyles one element and not the whole page */
 body { font-family: 'Mona Sans Variable', sans-serif; font-size: 1.0625rem; line-height: 1.6; color: var(--fg); background: var(--tint); overflow-x: clip; -webkit-font-smoothing: antialiased; }
 body.dark { --fg: #f1f4f2; --fg-2: #b4c2bc; --line: rgb(255 255 255 / .22); --btn: #f4f5f2; --btn-fg: var(--ink); }
 ::selection { background: var(--ink); color: #fff; }

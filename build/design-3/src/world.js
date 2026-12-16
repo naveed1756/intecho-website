@@ -104,10 +104,23 @@ export function createWorld(canvas) {
   };
   const outlines = { hero: outline('hero', heroG) }; for (const s of Object.values(stations)) if (s.g) outlines[s.id] = outline(s.id, s.g);
 
+  /* scenes that are folded away cost nothing: no matrices, no figures */
+  const asleep = g => { const up = g.updateMatrixWorld; g.updateMatrixWorld = f => { if (g.visible) up.call(g, f); }; };
+  const scenes = Object.values(stations).filter(s => s.g), home = new Map(scenes.map(s => [s.g, s.g])); home.set(heroG, heroG); home.forEach(asleep);
+  for (const p of people) { let o = p.g; while (o && !home.has(o)) o = o.parent; p.home = o; }
+  /* each scene is sent to the graphics chip ahead of time, one by one while the page is still, so none stutters when it first appears */
+  const todo = [...scenes], was = new V3(), off = new V3(); let still = 0, drawn = 0;
+  const warm = (s, focus) => {
+    const g = s.g, seen = g.visible, k = g.scale.y; if (seen) return;
+    off.copy(g.position).sub(focus); g.visible = true; g.scale.y = 1;
+    for (const o of [cam, sun, sun.target]) o.position.add(off); renderer.shadowMap.autoUpdate = true; renderer.render(scene, cam);
+    for (const o of [cam, sun, sun.target]) o.position.sub(off); g.visible = false; g.scale.y = k;
+  };
+
   let W = 1, H = 1, clock = 0;
   const api = {
     outlines, on: f => [f.dot(RIGHT), f.dot(UP)], // where a point lands on the camera's own axes
-    stations, echo, rise: 1, // rise: 0 to 1, the wordmark standing up after the opening page
+    stations, echo, covered: false, rise: 1, // rise: 0 to 1, the wordmark standing up after the opening page
     ripple(id) { if (!calm && floors[id]) floors[id].hit = clock; },
     launch() { stations.hero.act(); gsap.fromTo(boost, { v: 1 }, { v: 0, duration: 1.4, ease: 'power2.out' }); },
   };
@@ -123,7 +136,7 @@ export function createWorld(canvas) {
   api.click = (x, y) => { const b = api.pick(x, y); if (b) b.h.act(b.r); return !!b; };
 
   // slower machines: trade sharpness and shadow detail for smoothness, one step at a time
-  let slow = 0, tier = 0, tick = 0;
+  let slow = 0, tier = 0, tick = 0; const touch = matchMedia('(pointer: coarse)').matches;
   const ease = dt => {
     slow = dt > .03 ? slow + dt : Math.max(0, slow - dt * 2); if (slow < 2 || tier > 2) return; slow = 0; tier++;
     if (tier === 1) renderer.setPixelRatio(Math.min(renderer.getPixelRatio(), 1));
@@ -134,7 +147,7 @@ export function createWorld(canvas) {
 
   const M = new THREE.Matrix4(), Q0 = new THREE.Quaternion(), A = new V3(), B = new V3(), col = new THREE.Color();
   api.frame = (t, dt, v) => { // v: { focus, view, sx, sy, sig (point on path), leg, u }
-    clock = t;
+    clock = t; if (api.covered && drawn > 3 && !todo.length) return; // the opening page hides everything
     const hh = v.view / 2, hw = hh * W / H;
     cam.left = -hw; cam.right = hw; cam.top = hh; cam.bottom = -hh; cam.updateProjectionMatrix();
     A.copy(v.focus).addScaledVector(RIGHT, -v.sx * hw).addScaledVector(UP, -v.sy * hh);
@@ -185,15 +198,18 @@ export function createWorld(canvas) {
 
     /* figures: slow idle poses, and heads that turn toward the signal */
     for (const p of people) {
-      if (!p.g.parent?.visible) continue;
+      if (!p.home?.visible) continue;
       if (p.watch) {
         p.g.getWorldPosition(A); const ex = v.sig.x - A.x, ez = v.sig.z - A.z, r = Math.atan2(ex, ez) - p.g.rotation.y, w = Math.atan2(Math.sin(r), Math.cos(r));
         p.look += ((Math.hypot(ex, ez) < 18 ? clamp(w, -.7, .7) : 0) - p.look) * Math.min(1, dt * 2.5);
       }
       idle(p, calm ? 0 : t);
     }
-    ease(dt); renderer.shadowMap.autoUpdate = tier < 2 || tick++ % 2 === 0;
-    renderer.render(scene, cam);
+    for (const m of rings) m.visible = m.material.opacity > .004;
+    still = was.distanceToSquared(v.focus) < 1e-4 ? still + dt : 0; was.copy(v.focus);
+    if (todo.length && still > .3 && drawn > 3) { still = 0; warm(todo.shift(), v.focus); }
+    ease(dt); renderer.shadowMap.autoUpdate = (tier < 2 && !touch) || tick++ % 2 === 0; // phones redraw shadows every second frame
+    renderer.render(scene, cam); drawn++;
   };
   return api;
 }

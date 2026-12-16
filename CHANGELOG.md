@@ -2,6 +2,8 @@
 
 ## 2026-12-16
 - New opening page: a dark tile floor with a tomato signal running across it, instead of plain red. Same words, timing and square transition.
+- Team: new order of office bearers (Hemakanth, Vaishnavi, Gurunathan, Barath, Kathirvel, Raakesh, Manoj, Niranjana, Gayathri).
+- Speed: the background colour no longer restyles the whole page on every scroll step, hidden 3D scenes cost nothing, each scene is sent to the graphics chip ahead of time, phones redraw shadows every second frame, and the font loads earlier. In a slowed-down phone test, frames over 50 ms during a full scroll fell from about 72 to between 5 and 11.
 
 ## 2026-12-15
 - Updated from the 2027 brochure: event names (LawLeague, LieAbility, Card Clash-UNO, Aptrush), email, workshops, Kathirvel R as Treasurer, and a note on the school events.

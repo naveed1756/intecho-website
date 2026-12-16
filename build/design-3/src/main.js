@@ -42,7 +42,7 @@ $('#stand').innerHTML = [1, 2, 3].map(t => `<div class="step t${t}"><div class="
 const build = [...$$('#stand .slab')].reverse().concat([...$$('#stand .t3 .plq'), ...$$('#stand .t2 .plq'), ...$$('#stand .t1 .plq')]);
 /* the steps are rows of small cubes; a red ripple runs out from where you click, like the scene floors */
 const cubes = $$('#stand .slab i'); let built = false;
-const ripple = (x, y) => { if (calm) return; cubes.forEach(c => { const r = c.getBoundingClientRect(), d = Math.hypot(r.left + r.width / 2 - x, r.top + r.height / 2 - y); c.style.animation = 'none'; void c.offsetWidth; c.style.animation = `ripple .9s ${(d / 900).toFixed(3)}s cubic-bezier(.3, 0, .3, 1)`; }); };
+const ripple = (x, y) => { if (calm) return; const far = cubes.map(c => { const r = c.getBoundingClientRect(); return Math.hypot(r.left + r.width / 2 - x, r.top + r.height / 2 - y); }); cubes.forEach(c => { c.style.animation = 'none'; }); void cubes[0].offsetWidth; cubes.forEach((c, i) => { c.style.animation = `ripple .9s ${(far[i] / 900).toFixed(3)}s cubic-bezier(.3, 0, .3, 1)`; }); };
 $('#stand').addEventListener('click', e => ripple(e.clientX, e.clientY));
 $('#folk').innerHTML = CONTACTS.map(([role, name, tel]) => `<li><a href="tel:+91${tel.replace(' ', '')}"><span class="person"><small>${role}</small><b>${name}</b></span><span class="num">+91 ${tel}<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 3.5h3.8l1.7 4.2-2.2 1.6a11 11 0 0 0 4.4 4.4l1.6-2.2 4.2 1.7V17A14 14 0 0 1 3 3.5z"/></svg></span></a></li>`).join('');
 const photos = createPhotos(calm);
@@ -89,7 +89,8 @@ function solve(y) {
   const q = u < 1 ? p : s;
   v.focus.lerpVectors(q.f, s.f, u); v.sig.lerpVectors(PATH[q.i], PATH[s.i], u); v.leg = q.i; v.u = q === s ? 0 : u;
   v.view = lerp(q.view, s.view, u); v.sx = lerp(q.sx, s.sx, u); v.sy = lerp(q.sy, s.sy, u); if (u > 0 && u < 1) v.view *= 1 + Math.sin(u * Math.PI) * .12;
-  const c = `#${col.lerpColors(q.col, s.col, u).getHexString()}`; if (c !== tint && !flat) document.body.style.setProperty('--tint', tint = c);
+  const c = `#${col.lerpColors(q.col, s.col, u).getHexString()}`; if (c !== tint && !flat) document.body.style.backgroundColor = tint = c;
+  if (mobile && !flat) for (const x of [s, p]) if (x && x.tone !== c) x.copy.style.setProperty('--tint', x.tone = c); // on phones the words sit on a fade of the same colour
   const d = !!s.dark && y > solid.t + solid.h - vh * .5; if (d !== dark) document.body.classList.toggle('dark', dark = d);
   nav.classList.toggle('on-light', y + 36 > solid.t && y + 36 < solid.t + solid.h); chrome(y);
   if (!calm) { // words step aside while the camera travels
@@ -104,7 +105,7 @@ let picks = ['code', 'imposter', 'uno'], cap = 3, note = '';
 $('#tickets').innerHTML = PASSES.map(p => `<button class="ticket" role="radio" data-n="${p.n}"><b>${p.name}</b><span>${p.n} events</span><span>₹${p.price}</span></button>`).join('');
 $('#chips').innerHTML = EVENTS.map(e => `<button class="chip" data-chip="${e.id}"><i></i>${e.name}</button>`).join('');
 const face = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="14" y="8" width="12" height="13"/><path d="M6 40v-6c0-5 4-9 9-9h10c5 0 9 4 9 9v6z"/></svg>';
-$('#crew').insertAdjacentHTML('afterbegin', TEAM.map((p, i) => `<button data-role="${i}" aria-label="${p.role}${p.name ? ', ' + p.name : ''}">${p.photo ? `<img src="${p.photo}" alt="" loading="lazy">` : face}<span class="tag"><b>${p.name}</b>${p.role}</span></button>`).join('') + '<div class="sight" aria-hidden="true"><i></i><i></i><i></i><i></i></div>');
+$('#crew').insertAdjacentHTML('afterbegin', TEAM.map((p, i) => `<button data-role="${i}" aria-label="${p.role}${p.name ? ', ' + p.name : ''}">${p.photo ? `<img src="${p.photo}" alt="" loading="lazy" decoding="async">` : face}<span class="tag"><b>${p.name}</b>${p.role}</span></button>`).join('') + '<div class="sight" aria-hidden="true"><i></i><i></i><i></i><i></i></div>');
 function paint() {
   const pass = PASSES.find(p => p.n === cap), left = cap - picks.length;
   $$('[data-add]').forEach(b => { const on = picks.includes(b.dataset.add); b.textContent = on ? (b.classList.contains('btn') ? 'Remove from pass' : 'Added to pass') : 'Add to pass'; b.classList.toggle('on', on); b.setAttribute('aria-label', `${on ? 'Remove from pass' : 'Add to pass'}: ${byId(b.dataset.add).name}`); });
@@ -294,7 +295,7 @@ document.fonts.ready.then(() => measure()); new ResizeObserver(places).observe(d
 (async () => {
   const el = $('#intro'), html = document.documentElement;
   if (location.hash || scrollY > 40) { el.remove(); return; }
-  html.classList.add('opening'); if (world && !calm) world.rise = 0;
+  html.classList.add('opening'); if (world) { world.covered = true; if (!calm) world.rise = 0; }
   const frames = n => new Promise(r => { const f = () => (n-- ? requestAnimationFrame(f) : r()); f(); });
   await Promise.race([Promise.all([document.fonts.load('500 100px "Mona Sans Variable"', 'INTECHO 2027'), frames(6)]), new Promise(r => setTimeout(r, 2500))]);
   const fit = () => { // the name fills the width, unless the window is too short for two lines of it
@@ -314,7 +315,7 @@ document.fonts.ready.then(() => measure()); new ResizeObserver(places).observe(d
   size(); addEventListener('resize', size);
   let left = false;
   const leave = () => {
-    if (left) return; left = true; show.kill(); removeEventListener('resize', size); ['wheel', 'touchmove', 'keydown'].forEach(n => removeEventListener(n, skip)); html.classList.remove('opening');
+    if (left) return; left = true; if (world) world.covered = false; show.kill(); removeEventListener('resize', size); ['wheel', 'touchmove', 'keydown'].forEach(n => removeEventListener(n, skip)); html.classList.remove('opening');
     const done = () => { el.remove(); measure(); };
     if (calm) { gsap.to(el, { opacity: 0, duration: .4, onComplete: done }); return; }
     el.style.pointerEvents = 'none';
