@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2026-12-16
+- New opening page: a dark tile floor with a tomato signal running across it, instead of plain red. Same words, timing and square transition.
+
 ## 2026-12-15
 - Updated from the 2027 brochure: event names (LawLeague, LieAbility, Card Clash-UNO, Aptrush), email, workshops, Kathirvel R as Treasurer, and a note on the school events.
 - Sponsors: the INTECHO'26 sponsors with real logos. "Partner" is now "Supporting".

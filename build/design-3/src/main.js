@@ -302,14 +302,23 @@ document.fonts.ready.then(() => measure()); new ResizeObserver(places).observe(d
     const bs = $$('.name b, .year b', el).map(b => { const r = document.createRange(); r.selectNodeContents(b); return r.getBoundingClientRect().width; }), need = bs[0] + bs[1];
     el.style.setProperty('--fit', Math.min(w / need * 100, el.clientHeight * .46) + 'px'); el.style.setProperty('--fit-year', wide ? 'var(--fit)' : Math.min(w / bs[2] * 100, el.clientHeight * .4) + 'px');
   };
-  fit(); addEventListener('resize', fit);
+  const floor = () => { const W = el.clientWidth, n = Math.max(5, Math.round(W / 104)), s = W / n; return { n, s, m: Math.ceil(el.clientHeight / s) }; };
+  const sig = $('.sig', el), lay = () => { // a digital pulse, low, high, low, in the free rows above the name
+    const ends = q => { const r = document.createRange(); r.selectNodeContents($(q, el)); return r.getBoundingClientRect(); }, wide = innerWidth > 900; // where the words really end
+    const { n, s } = floor(), low = Math.max(1, Math.floor($('.name', el).getBoundingClientRect().top / s - .25) - 1), say = ends('.say'), what = ends('.what'), tight = !wide && Math.ceil(say.bottom / s - .1) > low - 1; // tight: a short phone, so the pulse rises beside the words
+    const high = Math.max(0, low - (wide ? 1 : 2), wide || tight ? 0 : Math.ceil(say.bottom / s - .1)), a = tight ? Math.min(n - 2, Math.ceil((say.right + 8) / s)) : Math.round(n * .36) - (n < 8 ? 1 : 0), b = tight ? a : n - 1 - a, at = [];
+    for (let x = 0; x < n; x++) { const y = x >= a && x <= b ? high : low; if (x === a) for (let r = low; r > high; r--) at.push([x, r]); at.push([x, y]); if (x === b) for (let r = high + 1; r <= low; r++) at.push([x, r]); }
+    el.style.setProperty('--s', s + 'px'); sig.innerHTML = at.filter(([x, y]) => y * s > what.bottom || x * s > what.right + 8).map(([x, y]) => `<i style="left:${x * s}px;top:${y * s}px"></i>`).join('');
+  };
+  const size = () => { fit(); lay(); };
+  size(); addEventListener('resize', size);
   let left = false;
   const leave = () => {
-    if (left) return; left = true; show.kill(); removeEventListener('resize', fit); ['wheel', 'touchmove', 'keydown'].forEach(n => removeEventListener(n, skip)); html.classList.remove('opening');
+    if (left) return; left = true; show.kill(); removeEventListener('resize', size); ['wheel', 'touchmove', 'keydown'].forEach(n => removeEventListener(n, skip)); html.classList.remove('opening');
     const done = () => { el.remove(); measure(); };
     if (calm) { gsap.to(el, { opacity: 0, duration: .4, onComplete: done }); return; }
     el.style.pointerEvents = 'none';
-    const W = el.clientWidth, H = el.clientHeight, n = Math.max(5, Math.round(W / 104)), s = W / n, m = Math.ceil(H / s), o = { t: 0 }, out = gsap.parseEase('power2.inOut');
+    const { n, s, m } = floor(), o = { t: 0 }, out = gsap.parseEase('power2.inOut');
     gsap.to(o, { t: 1.5, duration: 1.5, ease: 'none', onComplete: done, onUpdate() { // squares shrink in a diagonal wave, like the path
       let d = ''; for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) {
         const k = 1 - out(clamp((o.t - (i + m - 1 - j) / (n + m - 2) * .85) / .6, 0, 1)); if (k <= 0) continue;
@@ -326,8 +335,10 @@ document.fonts.ready.then(() => measure()); new ResizeObserver(places).observe(d
   el.style.animation = 'none';
   const show = gsap.timeline({ onComplete: leave });
   if (!calm) show.from('.intro b', { yPercent: 104, duration: 1.1, stagger: .09, ease: 'expo.out' }, 0).from('.intro .what, .intro .say', { opacity: 0, y: 14, duration: .9, stagger: .25, ease: 'expo.out' }, .35);
+  const path = $$('i', sig), step = 1.9 / path.length; // the signal crosses in time with the ten squares, leaving a darker trail
+  if (!calm) show.from(path, { scale: 0, duration: .3, stagger: step, ease: 'back.out(1.6)' }, .5).to(path, { backgroundColor: '#8e3a26', duration: .5, stagger: step, ease: 'power1.out' }, .72);
   el.classList.add('ready');
-  show.to('.beat i', { opacity: 1, duration: .12, stagger: .24 }, .5).to({}, { duration: .35 }); // ten squares, ten events, then go
+  show.to('.beat i', { opacity: 1, duration: .12, stagger: .24 }, .5).to({}, { duration: .35 }, 2.8); // ten squares, ten events, then go
 })();
 
 /* ---------- navigation ---------- */
