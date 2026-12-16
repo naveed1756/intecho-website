@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite'
 
-// GitHub Pages serves the site from /intecho-website/
+// Served from the root of https://intecho.live
 export default defineConfig({
-  base: process.env.GITHUB_ACTIONS ? '/intecho-website/' : '/',
+  base: '/',
 })
